@@ -1,5 +1,5 @@
 import { State, last, Row, field, select, shift, today, action } from "./state";
-import { row } from "./shared";
+import { row } from "./records";
 export const kinds = ["Identity", "Address"];
 export function download(name: string, text: string, type = "text/plain") {
   const a = document.createElement("a");

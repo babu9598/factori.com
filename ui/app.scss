@@ -391,7 +391,7 @@ tr:hover {
 td .buttons {
   flex-wrap: nowrap;
 }
-mat-paginator {
+.pager {
   margin-top: 12px;
 }
 dialog {
@@ -779,7 +779,7 @@ progress {
 .inbox .rule p {
   margin: 3px 0;
 }
-.split:has(pipeline-chart) section {
+.split:has(.pipeline-chart) section {
   min-height: 365px;
 }
 .stats > div {
@@ -825,9 +825,9 @@ progress {
     text-align: center;
   }
 }
-.split:has(pipeline-chart) {
+.split:has(.pipeline-chart) {
   align-items: stretch;
-  pipeline-chart {
+  .pipeline-chart {
     display: flex;
     section {
       flex: 1;
@@ -867,4 +867,28 @@ a {
 }
 input[type="file"] {
   width: 220px;
+}
+
+.pager {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 12px;
+}
+.pager select {
+  width: auto;
+}
+.workspace > progress {
+  width: 100%;
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 8;
+  height: 4px;
+}
+.data-list {
+  display: block;
+  min-width: 0;
 }

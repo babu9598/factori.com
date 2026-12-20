@@ -17,11 +17,11 @@ import {
   today,
 } from "./access.mjs";
 const read = (f) => readFileSync(new URL(f, import.meta.url), "utf8");
-const shell = read("ui/index.html");
+const shell = read("dist/index.html");
 const assets = new Map(
-  readdirSync(new URL("./dist/", import.meta.url))
+  readdirSync(new URL("./dist/assets/", import.meta.url))
     .filter((f) => /\.(js|css)$/.test(f))
-    .map((f) => ["/assets/" + f, read("dist/" + f)]),
+    .map((f) => ["/assets/" + f, read("dist/assets/" + f)]),
 );
 const roles = ["ceo", "hr", "manager", "employee"];
 export function createApp(collection, accounts, domain, local = false) {
@@ -92,7 +92,7 @@ export function createApp(collection, accounts, domain, local = false) {
       u = null;
     }
     try {
-      if (url === "/healthz") return send(200, { up: true, version: "2.1.1" });
+      if (url === "/healthz") return send(200, { up: true, version: "3.0.0" });
       const path = url.split("?")[0];
       if (method === "GET" && path === "/apply") return html(shell);
       if (method === "GET" && assets.has(path)) {

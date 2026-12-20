@@ -1,4 +1,6 @@
-import { Component, inject, signal } from "@angular/core";
+import { Fragment, useState, useEffect } from "react";
+import { Grid, Stats, Pipeline } from "./shared";
+import { useWorkspace, state, cell } from "./state";
 import {
   State,
   Row,
@@ -24,7 +26,7 @@ import {
   previewImport,
   issues,
 } from "./flows";
-import { Grid, Stats, Pipeline, row, stages, results, tasks } from "./shared";
+import { row, stages, results, tasks } from "./records";
 const skills: Record<string, string[]> = {
   "Full Stack Developer": ["React", "Node.js", "SQL", "Git"],
   "Angular Developer": ["Angular", "TypeScript", "RxJS", "Git"],
@@ -48,12 +50,11 @@ const letters = [
   "Relieving",
   "Appraisal",
 ];
-@Component({ imports: [Grid, Stats, Pipeline], templateUrl: "./hr.html" })
-export class HR {
-  s = inject(State);
-  team = signal("All teams");
-  inbox = signal(0);
-  stage = signal(-1);
+class Dashboard {
+  s = state;
+  team = cell("All teams");
+  inbox = cell(0);
+  stage = cell(-1);
   stages = stages;
   money = money;
   dateLabel = dateLabel;
@@ -1143,4 +1144,622 @@ export class HR {
       "This removes all changes and new accounts for everyone in this shared demo.",
     );
   }
+}
+
+export default function HR() {
+  useWorkspace();
+  const [vm] = useState(() => new Dashboard());
+  const t = vm.s.tab();
+  return (
+    <>
+      <div className="row heading">
+        <div>
+          <h1>{t ? vm.s.label : "HR overview"}</h1>
+          <p>
+            {" "}
+            {
+              [
+                "Bengaluru · " + vm.dateLabel(vm.today()),
+                "Screen applications and manage interviews and offers.",
+                "Track joining documents and the first 30 days.",
+                "One-time sign-in links expire after 24 hours. Managers see assigned employees only.",
+                "Assign lessons and knowledge checks. Employees complete them in Learning.",
+                "Track submissions, scores and certificates.",
+                "Record a day and review requests for " + vm.m + ".",
+                "Estimated inputs only. Missing or pending attendance is treated as paid.",
+                "Approved incentives feed payroll, capped at the target amount.",
+                "Deadlines and daily reports across departments.",
+                "Generate and review employee documents.",
+                "Internal review only. No filings are submitted.",
+                "Notice, clearance and settlement estimates.",
+                "Generated steps include outputs triggered by a person.",
+                "Latest actions appear first.",
+              ][t]
+            }{" "}
+          </p>
+        </div>
+        <div className="buttons">
+          {!t ? (
+            <>
+              <select
+                aria-label="Team"
+                value={vm.team()}
+                onChange={($event) => {
+                  vm.team.set($event.currentTarget.value);
+                }}
+              >
+                <option>All teams</option>
+                <option>Engineering</option>
+                <option>People</option>
+              </select>
+            </>
+          ) : null}
+          {t === 1 ? (
+            <>
+              <a href="/apply" target="_blank" rel="noopener">
+                Open application page ↗
+              </a>
+            </>
+          ) : null}
+          {t <= 1 ? (
+            <>
+              <button
+                className="primary"
+                onClick={() => {
+                  vm.add();
+                }}
+              >
+                ＋ Add candidate
+              </button>
+            </>
+          ) : null}
+          {t === 4 || t === 5 ? (
+            <>
+              <button
+                className="primary"
+                onClick={() => {
+                  vm.s.assign(true);
+                }}
+              >
+                {" "}
+                ＋ Assign training{" "}
+              </button>
+            </>
+          ) : null}
+          {[6, 10, 12].includes(t) ? (
+            <>
+              <input
+                aria-label="Record date"
+                type="date"
+                value={vm.day}
+                onChange={($event) => {
+                  $event.currentTarget.value &&
+                    vm.s.day.set($event.currentTarget.value);
+                  $event.currentTarget.value &&
+                    vm.s.month.set($event.currentTarget.value.slice(0, 7));
+                }}
+              />
+            </>
+          ) : null}
+          {[7, 8, 11, 13].includes(t) ? (
+            <>
+              <input
+                aria-label="Reporting month"
+                type="month"
+                value={vm.m}
+                onChange={($event) => {
+                  $event.currentTarget.value &&
+                    vm.s.month.set($event.currentTarget.value);
+                  $event.currentTarget.value &&
+                    vm.s.day.set($event.currentTarget.value + "-01");
+                }}
+              />
+            </>
+          ) : null}
+          {[6, 7, 11].includes(t) ? (
+            <>
+              <button
+                onClick={() => {
+                  vm.export();
+                }}
+              >
+                Export CSV
+              </button>
+            </>
+          ) : null}
+          {t === 9 ? (
+            <>
+              <button
+                className="primary"
+                onClick={() => {
+                  vm.s.assign();
+                }}
+              >
+                ＋ Assign task
+              </button>
+            </>
+          ) : null}
+        </div>
+      </div>
+      {t === 0 ? (
+        <>
+          {vm.setupDue ? (
+            <>
+              <section className="row">
+                <b>
+                  {vm.setupDue} joining records need account activation or a
+                  manager
+                </b>
+                <button
+                  onClick={() => {
+                    vm.s.go(3);
+                  }}
+                >
+                  Review accounts
+                </button>
+              </section>
+            </>
+          ) : null}
+          {vm.pendingProofs ? (
+            <>
+              <section className="row">
+                <b>{vm.pendingProofs} KYC samples awaiting review</b>
+                <button
+                  onClick={() => {
+                    vm.s.go(2);
+                  }}
+                >
+                  Review proofs
+                </button>
+              </section>
+            </>
+          ) : null}
+          <Stats
+            items={vm.stats}
+            clickable={true}
+            pick={($event) => {
+              vm.metric($event);
+            }}
+          />
+          <div className="split">
+            <section>
+              <div className="row">
+                <h2>HR inbox</h2>
+                <button
+                  className="link"
+                  onClick={() => {
+                    vm.s.go([6, 2, 9][vm.inbox()]);
+                  }}
+                >
+                  {" "}
+                  {["Time & leave", "Onboarding", "All tasks"][vm.inbox()]}{" "}
+                  →{" "}
+                </button>
+              </div>
+              <div className="filters">
+                {["Requests", "Onboarding", "Tasks"].map(
+                  (k: any, $index: number) => {
+                    return (
+                      <Fragment key={$index}>
+                        <button
+                          className={vm.inbox() === $index ? "active" : ""}
+                          onClick={() => {
+                            vm.inbox.set($index);
+                          }}
+                        >
+                          {" "}
+                          {k}{" "}
+                          {
+                            [
+                              vm.requests.length,
+                              vm.joins.length,
+                              vm.open.length,
+                            ][$index]
+                          }{" "}
+                        </button>
+                      </Fragment>
+                    );
+                  },
+                )}
+              </div>
+              <div className="inbox">
+                {vm.inbox() === 0 ? (
+                  <>
+                    {vm.requests.length === 0 ? (
+                      <>
+                        <p>No pending requests this month.</p>
+                      </>
+                    ) : (
+                      vm.requests.map((x: any, $index: number) => {
+                        return (
+                          <Fragment key={$index}>
+                            <div className="row rule">
+                              <div>
+                                <b>{x.p.name}</b>
+                                <p>{x.p.role}</p>
+                              </div>
+                              <div className="buttons">
+                                <small>
+                                  {x.p.records[x.k].split(" ")[0]} ·{" "}
+                                  {vm.dateLabel(x.k)}
+                                </small>
+                                <button
+                                  onClick={() => {
+                                    vm.review(x.p, x.k);
+                                  }}
+                                >
+                                  Review
+                                </button>
+                              </div>
+                            </div>
+                          </Fragment>
+                        );
+                      })
+                    )}
+                  </>
+                ) : vm.inbox() === 1 ? (
+                  <>
+                    {vm.joins.length === 0 ? (
+                      <>
+                        <p>All checklists complete.</p>
+                      </>
+                    ) : (
+                      vm.joins.map((p: any, $index: number) => {
+                        return (
+                          <Fragment key={$index}>
+                            <div className="row rule">
+                              <div>
+                                <b>{p.name}</b>
+                                <p>{p.done.length} of 5 complete</p>
+                              </div>
+                              <button
+                                onClick={() => {
+                                  vm.checklist(p);
+                                }}
+                              >
+                                Checklist
+                              </button>
+                            </div>
+                          </Fragment>
+                        );
+                      })
+                    )}
+                  </>
+                ) : vm.inbox() === 2 ? (
+                  <>
+                    {vm.open.length === 0 ? (
+                      <>
+                        <p>No open tasks.</p>
+                      </>
+                    ) : (
+                      vm.open.map((x: any, $index: number) => {
+                        return (
+                          <Fragment key={$index}>
+                            <div className="row rule">
+                              <div>
+                                <b>{x.cells[1]}</b>
+                                <p>
+                                  {x.cells[0]} · {x.cells[2]}
+                                </p>
+                              </div>
+                              <button
+                                onClick={() => {
+                                  x.actions[0].run();
+                                }}
+                              >
+                                Reports
+                              </button>
+                            </div>
+                          </Fragment>
+                        );
+                      })
+                    )}
+                  </>
+                ) : null}
+              </div>
+            </section>
+            <Pipeline
+              caption="Open candidates and this month’s hires"
+              details={true}
+              counts={vm.pipeline}
+              selectStage={($event) => {
+                vm.stage.set($event);
+                vm.s.go(1);
+              }}
+            />
+          </div>
+          <Grid
+            title="Employee directory"
+            directory={true}
+            people={true}
+            columns={[
+              "Employee",
+              "ID",
+              "Role",
+              "Team",
+              "Today",
+              "Training",
+              "Open tasks",
+            ]}
+            rows={vm.directory}
+          />
+          <section>
+            <h2>Follow-ups</h2>
+            <div className="row rule">
+              {" "}
+              Training incomplete · {vm.incomplete}
+              <button
+                onClick={() => {
+                  vm.s.go(4);
+                }}
+              >
+                Training
+              </button>
+            </div>
+            <div className="row rule">
+              {" "}
+              Reviews due · {vm.due}
+              <button
+                onClick={() => {
+                  vm.s.go(8);
+                }}
+              >
+                Performance
+              </button>
+            </div>
+          </section>
+        </>
+      ) : t === 1 ? (
+        <>
+          <section>
+            <div className="filters">
+              {[
+                "All",
+                "Applied",
+                "Screened",
+                "Interview",
+                "Offer",
+                "Hired",
+              ].map((l: any, $index: number) => {
+                return (
+                  <Fragment key={$index}>
+                    <button
+                      className={vm.stage() === $index - 1 ? "active" : ""}
+                      onClick={() => {
+                        vm.stage.set($index - 1);
+                      }}
+                    >
+                      {" "}
+                      {l}{" "}
+                    </button>
+                  </Fragment>
+                );
+              })}
+            </div>
+          </section>
+          <Grid
+            title="Candidates"
+            people={true}
+            columns={[
+              "Name",
+              "Role",
+              "Stage",
+              "Skills matched",
+              "Interview (IST)",
+            ]}
+            rows={vm.hiring}
+          />
+        </>
+      ) : t === 2 ? (
+        <>
+          <section className="row">
+            <div>
+              <h2>Joining documents</h2>
+              <p>
+                Fictional proofs only. Both checks must pass for KYC completion.
+              </p>
+            </div>
+            <b>{vm.pendingProofs} pending review</b>
+          </section>
+          <Grid
+            title="KYC verification"
+            columns={["Employee", "Proof", "Status", "Submitted"]}
+            rows={vm.proofs}
+          />
+          <Grid
+            title="Joining checklist"
+            people={true}
+            columns={["Employee", "Starts", "Day 30", "Progress", "Account"]}
+            rows={vm.joining}
+          />
+        </>
+      ) : t === 3 ? (
+        <>
+          <Grid
+            title="Reporting managers"
+            columns={["Employee", "ID", "Department", "Reports to"]}
+            rows={vm.reporting}
+            people={true}
+          />
+          <Grid
+            title="Access by department"
+            people={true}
+            columns={["Name", "Team", "Employee login", "Manager login"]}
+            rows={vm.accounts}
+          />
+        </>
+      ) : t === 4 ? (
+        <>
+          <Grid
+            title="Programmes"
+            people={true}
+            columns={[
+              "Employee",
+              "Programme",
+              "Due",
+              "Lesson",
+              "Submitted",
+              "Result",
+            ]}
+            rows={vm.results}
+          />
+        </>
+      ) : t === 5 ? (
+        <>
+          <Grid
+            title="Assessment results"
+            people={true}
+            columns={[
+              "Employee",
+              "Programme",
+              "Due",
+              "Lesson",
+              "Submitted",
+              "Score",
+            ]}
+            rows={vm.results}
+          />
+        </>
+      ) : t === 6 ? (
+        <>
+          <section className="row">
+            <div>
+              <h2>Punch import</h2>
+              <p>
+                {" "}
+                Use a fictional CSV with employeeId,date,in,out in IST. Example
+                · FC1014,2026-12-12,09:30,18:00{" "}
+              </p>
+            </div>
+            <label>
+              Import attendance CSV
+              <input
+                type="file"
+                accept=".csv"
+                onChange={($event) => {
+                  vm.punches($event.currentTarget);
+                }}
+              />
+            </label>
+          </section>
+          <Grid
+            title="Pending decisions"
+            columns={["Name", "Date", "Request"]}
+            rows={vm.requestsTable}
+          />
+          <Grid
+            title="Attendance"
+            columns={["Employee", "Selected day", "Present days", "Paid leave"]}
+            rows={vm.time}
+          />
+        </>
+      ) : t === 7 ? (
+        <>
+          <Grid
+            title="Attendance exceptions"
+            columns={["Employee", "Date", "Issue"]}
+            rows={vm.exceptions}
+          />
+          <section className="row">
+            <b>Total estimate · {vm.money(vm.total)}</b>
+            <small>
+              Annual CTC prorated by paid days, plus incentives less deductions.
+              Excludes statutory adjustments.
+            </small>
+          </section>
+          <Grid
+            title="Accounts handoff"
+            columns={[
+              "Employee",
+              "Status",
+              "Paid days",
+              "Missing / pending",
+              "Incentive",
+              "Deduction",
+              "Estimate",
+            ]}
+            rows={vm.payroll}
+          />
+        </>
+      ) : t === 8 ? (
+        <>
+          <Grid
+            title="Probation check-ins"
+            columns={["Employee", "Review", "Due", "Status", "Rating"]}
+            rows={vm.milestones}
+          />
+          <Grid
+            title="Reviews"
+            columns={["Employee", "Goal", "Achievement", "Incentive"]}
+            rows={vm.performance}
+          />
+        </>
+      ) : t === 9 ? (
+        <>
+          <Grid
+            title="Assignments"
+            columns={["Owner", "Task", "Due", "Status", "Latest report"]}
+            rows={vm.tasks}
+          />
+        </>
+      ) : t === 10 ? (
+        <>
+          <Grid
+            title="Employee records"
+            columns={["Employee", "ID", "Role", "Joined"]}
+            rows={vm.files}
+          />
+          <Grid
+            title="Letters"
+            columns={["Employee", "Document", "Month"]}
+            rows={vm.drafts}
+          />
+        </>
+      ) : t === 11 ? (
+        <>
+          <Grid
+            title="Registers"
+            columns={["Register", "Owner", "Due", "Evidence", "Status"]}
+            rows={vm.compliance}
+          />
+        </>
+      ) : t === 12 ? (
+        <>
+          <Grid
+            title="Exit clearances"
+            columns={["Employee", "Resignation", "Last day", "Remaining"]}
+            rows={vm.exits}
+          />
+        </>
+      ) : t === 13 ? (
+        <>
+          <Grid
+            title="Automation by function"
+            columns={["Area", "Actions", "Generated steps", "Automatic share"]}
+            rows={vm.automation}
+          />
+          <Grid
+            title="Event history"
+            columns={["Month", "Message", "Generated steps"]}
+            rows={vm.history}
+          />
+        </>
+      ) : t === 14 ? (
+        <>
+          <Grid title="Activity history" columns={["Activity"]} rows={vm.log} />
+        </>
+      ) : null}
+      <div className="row">
+        <small>Fictional records · MongoDB Atlas</small>
+        <button
+          className="link"
+          onClick={() => {
+            vm.reset();
+          }}
+        >
+          Reset demo
+        </button>
+      </div>
+    </>
+  );
 }

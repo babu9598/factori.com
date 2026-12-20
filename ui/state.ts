@@ -1,8 +1,26 @@
-import { inject, Injectable, signal } from "@angular/core";
-import { HttpClient, HttpErrorResponse } from "@angular/common/http";
-import { firstValueFrom } from "rxjs";
-import { FormControl, FormGroup, Validators } from "@angular/forms";
-import { Router } from "@angular/router";
+import { useSyncExternalStore } from "react";
+let revision = 0;
+const listeners = new Set<() => void>();
+function subscribe(fn: () => void) {
+  listeners.add(fn);
+  return () => {
+    listeners.delete(fn);
+  };
+}
+export function useWorkspace() {
+  useSyncExternalStore(subscribe, () => revision);
+  return state;
+}
+export function cell<T>(value: T) {
+  const get = () => value;
+  get.set = (next: T) => {
+    if (Object.is(value, next)) return;
+    value = next;
+    revision++;
+    listeners.forEach((fn) => fn());
+  };
+  return get;
+}
 export type Role = "hr" | "ceo" | "manager" | "employee";
 export type Row = Record<string, any>;
 export type Values = Record<string, string>;
@@ -142,21 +160,17 @@ interface Prompt {
   link?: string;
   extra?: Action;
 }
-@Injectable({ providedIn: "root" })
 export class State {
-  http = inject(HttpClient);
-  router = inject(Router);
-  me = signal<Row>({});
-  workspace = signal<Row>({});
-  busy = signal(false);
-  error = signal("");
-  message = signal("");
-  dialog = signal<Prompt | null>(null);
-  form = new FormGroup<Record<string, FormControl>>({});
-  tab = signal(0);
-  open = signal(false);
-  month = signal(today().slice(0, 7));
-  day = signal(today());
+  me = cell<Row>({});
+  workspace = cell<Row>({});
+  busy = cell(false);
+  error = cell("");
+  message = cell("");
+  dialog = cell<Prompt | null>(null);
+  tab = cell(0);
+  open = cell(false);
+  month = cell(today().slice(0, 7));
+  day = cell(today());
   get role(): Role {
     return this.me().role;
   }
@@ -194,14 +208,26 @@ export class State {
     this.tab.set(n);
     window.scrollTo(0, 0);
   }
-  api(path: string, v?: Row): Promise<Row> {
-    return firstValueFrom(
-      this.http.request<Row>(
-        v ? (path === "workspace" ? "PUT" : "POST") : "GET",
-        "/api/" + path,
-        { body: v },
-      ),
-    );
+  async api(path: string, v?: Row): Promise<Row> {
+    const response = await fetch("/api/" + path, {
+      method: v ? (path === "workspace" ? "PUT" : "POST") : "GET",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(v),
+    });
+    if (
+      response.status === 401 &&
+      location.pathname !== "/" &&
+      path !== "candidate"
+    )
+      location.replace("/");
+    const result = await response.json();
+    if (!response.ok)
+      throw Error(
+        typeof result === "string"
+          ? result
+          : "Service unavailable. Try refreshing.",
+      );
+    return result;
   }
   async load() {
     let me = await this.api("me");
@@ -217,15 +243,7 @@ export class State {
     try {
       await fn();
     } catch (e) {
-      this.error.set(
-        e instanceof HttpErrorResponse
-          ? typeof e.error === "string"
-            ? e.error
-            : "Service unavailable. Try refreshing."
-          : e instanceof Error
-            ? e.message
-            : "Try again.",
-      );
+      this.error.set(e instanceof Error ? e.message : "Try again.");
     } finally {
       this.busy.set(false);
     }
@@ -291,35 +309,7 @@ export class State {
     props: Partial<Prompt> = {},
   ) {
     this.error.set("");
-    this.form = new FormGroup<Record<string, FormControl>>(
-      Object.fromEntries(
-        fields.map((f) => {
-          let rules =
-            f.optional || f.type === "checkbox"
-              ? []
-              : [Validators.required, Validators.pattern(/\S/)];
-          if (f.type === "number")
-            rules.push(Validators.min(f.min), Validators.max(f.max));
-          return [
-            f.name,
-            new FormControl(
-              { value: f.value ?? "", disabled: !!f.locked },
-              rules,
-            ),
-          ];
-        }),
-      ),
-    );
     this.dialog.set({ title, fields, submit, save, body, ...props });
-  }
-  submit() {
-    if (this.busy()) return;
-    if (this.form.invalid) {
-      this.error.set("Check the required fields.");
-      return;
-    }
-    this.error.set("");
-    this.dialog()?.save(this.form.getRawValue());
   }
   paper(t: string, body: string) {
     this.ask(t, [], "", undefined, body, { paper: true });
@@ -398,3 +388,5 @@ export class State {
     });
   }
 }
+
+export const state = new State();

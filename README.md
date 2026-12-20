@@ -1,20 +1,22 @@
-# factori.com • People Operations v2.1.1
+# factori.com • People Operations v3.0.0
 
-## Angular application
+## React and Vite
 
-The hosted frontend lives in `ui/`. Angular 20 compiles standalone components ahead of time. The router loads one role dashboard at a time. Signals hold the session and revisioned workspace. Reactive forms handle sign-in, activation, assignments and assessments. Shared searchable tables use Angular Material pagination. RxJS drives the attendance clock and HTTP interceptor.
+The hosted client is in `ui/`. React 19 loads the application form and each role dashboard on demand. TypeScript checks component props and workflow models. The shared workspace uses React's useSyncExternalStore. Vite compiles the TSX and Sass, then writes hashed assets to `dist/assets`.
 
-The Node.js HTTP service serves the Angular build and enforces role and team permissions. It uses the same Atlas collections and session API as 1.4.0. No migration or reseed is needed. Login sessions are in memory, so sign in again after a restart.
+Node.js serves the production build and enforces permissions. This version keeps the existing MongoDB Atlas workspace, API, activation links and role logins. No reset or data migration is required. A restart ends active sessions.
 
-### Local rehearsal without Atlas
+### Local demo
 
-Use Node.js 24. Run `npm ci --ignore-scripts` and `npm run demo`. Open the loopback address printed in the terminal. All four test usernames use the temporary password printed there. The rehearsal starts with fictional records and discards changes on exit. Never enter real employee data.
+Use Node.js 24. Run `npm ci --ignore-scripts` followed by `npm run demo`. Open http://127.0.0.1:3913 and sign in as hr, manager, employee or ceo using the temporary password from the terminal. Use fictional records only. Changes are discarded when the demo server stops.
 
-### Build and test
+### Development and tests
 
-Run `npm test` to compile the Angular client, run the API isolation and workflow tests, and check the offline preview. `npm run build` runs the Angular compiler, esbuild with the Angular linker, and Sass. Generated assets stay out of Git. The root HTML files and old dashboard scripts are retained for reference and the legacy offline preview. The hosted application serves only the compiled client.
+For hot reload, keep the demo running and run `npm run dev` in a second terminal. Open http://127.0.0.1:5173. Vite forwards API requests to the local demo server. For the complete workflow including invitation links use port 3913.
 
-### Angular rehearsal
+Run `npm test` for the TypeScript check, Vite production build, API and access tests, and legacy offline preview tests. The root HTML files are retained for the legacy preview only.
+
+### React rehearsal
 
 1. In a private window, use Apply for a role at /apply. Submit invented résumé text and save the private status URL. It expires in 30 days. Never use personal records.
 2. As HR, refresh Hiring, find the candidate, review the keyword matches and schedule a 30-minute interview in IST. On the candidate page, refresh status, confirm the slot and download the calendar file. Rescheduling requires another confirmation.
@@ -54,7 +56,7 @@ Sign in as manager, assign a task to Leela Das and sign out. As employee, punch 
 
 Use Node 24, npm ci, npm test and npm start. Configure ATLAS_HOST, ATLAS_USER and ATLAS_PASSWORD on Render for the factori_hrms database. Set ROLE_HASHES to a JSON object keyed by the four usernames with salted scrypt verifiers generated using hash() in access.mjs. Keep all credentials out of version control. The old shared login is disabled. Render supplies PORT and RENDER_EXTERNAL_HOSTNAME. The web service uses Render environment settings directly. render.yaml is a setup template for new services. Allow only the required outbound networks in Atlas. Automatic deploys are disabled. The health check reports process availability. Startup logs separately confirm the Atlas read and upsert.
 
-This prototype uses a single workspace document with revision checks. Sessions expire after eight hours or on server restart. Activated accounts use the same employee scope as the demo employee. New letters carry employee IDs. Legacy name-only drafts remain HR-only. Payroll and leave rules are illustrative. HR reset affects all users. No real payments, account emails or statutory filings. Production use requires individual manager mappings, robust access auditing, identity recovery and reviewed HR rules.
+This prototype uses a single workspace document with revision checks. Sessions expire after eight hours or on server restart. Activated accounts use the same employee scope as the demo employee. New letters carry employee IDs. Legacy name-only drafts remain HR-only. Payroll and leave rules are illustrative. HR reset affects all users. No real payments, account emails or statutory filings. Production use requires robust access auditing, identity recovery and reviewed HR rules.
 
 ## Legacy single-user preview
 
@@ -69,7 +71,7 @@ For the local API version, use Node.js 24 and run `node server.mjs` from this fo
 1. Overview shows headcount, training, reviews and deadlines. Switch between the company and a team. Team filtering applies only to Overview.
 2. In Hiring, screen Aanya Rao against the role keywords. Confirm the review, schedule a simulated interview, record feedback and generate an offer. Preview a candidate message with Draft.
 3. Simulate acceptance. Enter a fictional reference such as DOC-010, confirm checks and record provisioning. The demo clock moves to the joining date. Review the 30-day checklist and appointment letter under Letters & records.
-4. Open Training and Assessments to inspect completion and print a sample certificate. Employee submissions require the hosted build or local Angular rehearsal.
+4. Open Training and Assessments to inspect completion and print a sample certificate. Employee submissions require the hosted build or local React rehearsal.
 5. Set the month to December 2026. Approve a leave or correction request in Time & leave. In Performance, record an achieved target and incentive. Verify the amount in Payroll inputs and export an illustrative Accounts CSV.
 6. Assign work in Tasks, inspect daily updates, generate an increment letter and review the PF, ESI, professional tax and statutory checklist. In Exits record a resignation and clear assets, accounts and manager sign-off. Use zero notice to demo immediate exit. Review the estimated settlement.
 7. Automation shows generated steps divided by all tracked steps per module for the selected reporting month. Activity shows chronological actions. Seed events are excluded from metrics. This is an illustrative counter, not production time savings or a verified unattended automation rate.
