@@ -1,4 +1,8 @@
-# factori.com • People Operations v1.1.0
+# factori.com • People Operations v1.2.0
+
+## Dashboard update
+
+Version 1.2.0 adds responsive sidebars, a hiring chart and department breakdown for the CEO, team workload and approval views for the manager, and a live India clock, weekly calendar and notification history for employees. Charts use the signed-in account’s scoped data. On phones, open the menu at the top left.
 
 Independent interview demo. Use fictional data only. The hosted Node.js application shares an Atlas workspace across four roles. The legacy offline HTML and SQLite previews are single-user HR demos only.
 
