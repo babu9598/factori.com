@@ -1,0 +1,2314 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><!-- mode --><title>factori.com · People Operations v1.0.0</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #f6f7f9;
+      color: #182634;
+      font:
+        14px/1.55 Arial,
+        sans-serif;
+    }
+    header,
+    .row,
+    nav,
+    .person {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    header {
+      background: white;
+      padding: 0 5%;
+      border-bottom: 1px solid #dee4ea;
+      gap: 5%;
+      height: 75px;
+    }
+    .brand {
+      font-size: 22px;
+      letter-spacing: -1px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+    nav {
+      height: 100%;
+    }
+    button,
+    input,
+    textarea,
+    select {
+      font: inherit;
+      color: inherit;
+      padding: 10px 15px;
+      border-radius: 9px;
+      border: 1px solid #dce1e7;
+      background: white;
+    }
+    button {
+      cursor: pointer;
+      font-weight: 600;
+    }
+    button:hover {
+      filter: brightness(0.95);
+    }
+    nav button,
+    .link {
+      background: transparent;
+      border: 0;
+      color: #607083;
+    }
+    nav button {
+      height: 100%;
+      border-radius: 0;
+    }
+    nav .active {
+      color: #00795e;
+      border-bottom: 3px solid;
+    }
+    .end {
+      margin-left: auto;
+    }
+    .primary {
+      background: #067862;
+      color: white;
+      border-color: #067862;
+    }
+    .avatar {
+      display: grid;
+      place-items: center;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: #d7f4e7;
+      color: #05624d;
+      font-size: 13px;
+      font-weight: bold;
+      flex: none;
+    }
+    main {
+      width: 90%;
+      max-width: 1260px;
+      margin: 35px auto;
+    }
+    h1,
+    h2,
+    h3,
+    p {
+      margin: 0;
+    }
+    h1 {
+      font-size: 31px;
+      letter-spacing: -1px;
+    }
+    h2 {
+      font-size: 18px;
+      letter-spacing: -0.4px;
+    }
+    p,
+    small {
+      color: #647285;
+    }
+    small {
+      font-size: 13px;
+    }
+    .panel,
+    dialog {
+      background: white;
+      border: 1px solid #e0e5ea;
+      border-radius: 16px;
+      box-shadow: 0 2px 5px #10223504;
+      padding: 24px;
+      margin-top: 23px;
+    }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+      margin-top: 22px;
+    }
+    .stat {
+      text-align: left;
+      border: 0;
+      background: #f6f8fa;
+      padding: 15px 18px;
+      position: relative;
+      color: #526172;
+    }
+    .stat b {
+      display: block;
+      color: #152738;
+      font-size: 30px;
+    }
+    .stat:after {
+      content: "";
+      display: block;
+      background: var(--tone);
+      height: 5px;
+      border-radius: 6px;
+      margin-top: 10px;
+    }
+    .picked {
+      outline: 2px solid var(--tone);
+    }
+    .dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--tone);
+      margin-right: 7px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: minmax(0, 2.7fr) minmax(270px, 1fr);
+      gap: 22px;
+    }
+    .list {
+      padding: 0;
+      overflow: hidden;
+    }
+    .pad {
+      padding: 20px 22px;
+    }
+    .scroll {
+      overflow: auto;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      white-space: nowrap;
+      text-align: left;
+    }
+    th,
+    td {
+      padding: 16px;
+      border-top: 1px solid #edf0f3;
+    }
+    th {
+      font-size: 12px;
+      background: #fafbfc;
+      color: #697689;
+      padding-block: 11px;
+    }
+    td:first-child,
+    th:first-child {
+      padding-left: 22px;
+    }
+    .pill {
+      display: inline-block;
+      padding: 5px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: bold;
+      background: #edf1f6;
+      color: #566477;
+    }
+    .mini {
+      padding: 7px 11px;
+      color: #066957;
+      font-size: 13px;
+    }
+    .entry {
+      display: flex;
+      gap: 13px;
+      margin-top: 22px;
+      line-height: 1.45;
+    }
+    .entry i {
+      font-style: normal;
+      background: #e1f5ee;
+      color: #067862;
+      border-radius: 11px;
+      min-width: 34px;
+      height: 34px;
+      display: grid;
+      place-items: center;
+      font-size: 18px;
+    }
+    .foot {
+      margin: 22px 0;
+      color: #68798b;
+      font-size: 13px;
+    }
+    dialog {
+      width: min(510px, 94%);
+      margin: auto;
+      color: inherit;
+      max-height: 90vh;
+    }
+    dialog::backdrop {
+      background: #14223566;
+    }
+    label {
+      display: block;
+      margin: 14px 0;
+      font-weight: bold;
+    }
+    label > * {
+      display: block;
+      width: 100%;
+      margin-top: 6px;
+      font-weight: 400;
+    }
+    textarea {
+      height: 95px;
+    }
+    .note {
+      padding: 16px;
+      background: #f1f6f5;
+      border-radius: 12px;
+      margin: 16px 0;
+      white-space: pre-line;
+    }
+    .check {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      font-weight: 400;
+    }
+    .check input {
+      width: auto;
+      margin: 0;
+      accent-color: #007860;
+    }
+    progress {
+      accent-color: #008262;
+      width: 100%;
+    }
+    #search {
+      width: 180px;
+      padding: 7px 10px;
+    }
+    @media (max-width: 1030px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+      header {
+        gap: 10px;
+      }
+    }
+    @media (max-width: 720px) {
+      header {
+        flex-wrap: wrap;
+        height: auto;
+        padding-top: 12px;
+      }
+      nav {
+        order: 3;
+        width: 100%;
+      }
+      nav button {
+        padding: 10px 5px;
+      }
+      .row {
+        flex-wrap: wrap;
+      }
+      .stats {
+        display: flex;
+        overflow: auto;
+        padding: 3px;
+      }
+      .stat {
+        min-width: 118px;
+        padding: 12px;
+      }
+      .panel:not(.list) {
+        padding: 16px;
+      }
+      main {
+        margin-top: 20px;
+      }
+      .end {
+        margin-left: 0;
+      }
+      header .end {
+        margin-left: auto;
+      }
+      h1 {
+        font-size: 25px;
+      }
+      .pad {
+        padding: 15px;
+      }
+      #search {
+        width: 100%;
+      }
+      td,
+      th {
+        padding: 12px;
+      }
+      table,
+      tbody,
+      tr,
+      td {
+        display: block;
+      }
+      thead {
+        display: none;
+      }
+      tr {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        padding: 14px;
+        gap: 10px;
+        border-top: 1px solid #eee;
+      }
+      td,
+      td:first-child {
+        border: 0;
+        padding: 0;
+      }
+      td:first-child {
+        width: 100%;
+      }
+      td:last-child {
+        margin-left: auto;
+      }
+    }
+    @media print {
+      body > *:not(dialog),
+      dialog button {
+        display: none;
+      }
+      dialog {
+        position: static;
+        width: 100%;
+        border: none;
+        max-height: none;
+      }
+      dialog .note {
+        background: white;
+      }
+    }
+    :root {
+      --forest: #102e2a;
+      --accent: #08765d;
+    }
+    body {
+      background: #f3f6f5;
+      color: #18332f;
+      font-family: Inter, system-ui, sans-serif;
+    }
+    header {
+      height: 68px;
+      padding: 0 3%;
+      gap: 15px;
+      position: sticky;
+      top: 0;
+      z-index: 2;
+    }
+    .brand {
+      letter-spacing: -1.4px;
+      font-size: 25px;
+    }
+    nav {
+      position: fixed;
+      top: 68px;
+      bottom: 0;
+      left: 0;
+      width: 225px;
+      height: auto;
+      background: var(--forest);
+      display: block;
+      padding: 15px;
+      overflow: auto;
+    }
+    nav button {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      padding: 10px 13px;
+      border-radius: 8px;
+      text-align: left;
+      color: #d0e1db;
+      height: auto;
+      font-size: 13px;
+      font-weight: 500;
+    }
+    nav button:hover {
+      background: #24443e;
+    }
+    nav .active {
+      background: #c5f3d9;
+      color: #15392d;
+      border: 0;
+      font-weight: bold;
+    }
+    nav small {
+      display: block;
+      text-transform: uppercase;
+      letter-spacing: 1.7px;
+      font-weight: 600;
+      color: #98b8b0;
+      font-size: 10px;
+      margin: 18px 12px 7px;
+    }
+    nav svg {
+      width: 18px;
+      height: 18px;
+      flex: none;
+    }
+    main {
+      margin: 30px 3% 40px calc(225px + 3%);
+      width: auto;
+      max-width: 1500px;
+    }
+    .grid {
+      grid-template-columns: minmax(0, 2.4fr) minmax(255px, 1fr);
+    }
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+    }
+    .metrics button {
+      padding: 20px;
+      text-align: left;
+      font-weight: 500;
+    }
+    .metrics b {
+      display: block;
+      font-size: 32px;
+      letter-spacing: -1px;
+      margin: 6px 0;
+    }
+    .metrics button:first-child {
+      background: #076653;
+      color: white;
+    }
+    .metrics button:first-child small {
+      color: #cbf6e5;
+    }
+    .metrics span {
+      float: right;
+    }
+    .split {
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 18px;
+    }
+    .bar {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      margin-top: 18px;
+    }
+    .bar span {
+      width: 95px;
+      font-size: 13px;
+    }
+    .bar div {
+      height: 12px;
+      background: #edf2f1;
+      flex: 1;
+      border-radius: 4px;
+      overflow: hidden;
+    }
+    .bar i {
+      display: block;
+      height: 100%;
+      border-radius: 4px;
+    }
+    .bar b {
+      width: 36px;
+    }
+    .line {
+      padding: 13px 0;
+      border-bottom: 1px solid #e8eeeb;
+    }
+    .line:last-child {
+      border: 0;
+    }
+    .line .end {
+      margin-left: auto;
+    }
+    .tag {
+      color: #08705a;
+      background: #dff6ec;
+    }
+    .warn {
+      color: #975013;
+      background: #fff0da;
+    }
+    .panel {
+      border-color: #dfe7e4;
+    }
+    .wrap {
+      flex-wrap: wrap;
+    }
+    .muted {
+      color: #667972;
+      font-size: 12px;
+    }
+    .note {
+      overflow-wrap: anywhere;
+    }
+    td {
+      font-size: 13px;
+    }
+    h1 {
+      font-size: 29px;
+    }
+    .intro {
+      font-size: 11px;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: #00755d;
+      font-weight: bold;
+    }
+    button:disabled {
+      opacity: 0.5;
+      cursor: default;
+    }
+    details {
+      margin: 12px 0;
+    }
+    summary {
+      cursor: pointer;
+    }
+    dialog h2 {
+      max-width: 85%;
+      overflow-wrap: anywhere;
+    }
+    .person {
+      white-space: normal;
+      min-width: 160px;
+      overflow-wrap: anywhere;
+    }
+    dialog label {
+      overflow-wrap: anywhere;
+    }
+    @media (max-width: 1150px) {
+      .grid,
+      .split {
+        grid-template-columns: 1fr;
+      }
+      .metrics {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+    @media (max-width: 900px) {
+      header {
+        height: 62px;
+        padding: 0 12px;
+      }
+      nav {
+        display: flex;
+        position: sticky;
+        top: 62px;
+        width: 100%;
+        z-index: 1;
+        padding: 8px;
+        gap: 4px;
+      }
+      nav small {
+        display: none;
+      }
+      nav button {
+        width: auto;
+        flex: none;
+      }
+      main {
+        margin: 20px 4%;
+      }
+      .metrics {
+        gap: 10px;
+      }
+      .metrics button {
+        padding: 13px;
+        margin-top: 12px;
+      }
+      .brand {
+        font-size: 20px;
+      }
+      header .avatar {
+        display: none;
+      }
+      .pill {
+        font-size: 11px;
+      }
+      .row {
+        flex-wrap: wrap;
+      }
+    }
+    @media (max-width: 720px) {
+      td[data-label]:before {
+        content: attr(data-label) " ";
+        font-size: 11px;
+        color: #627872;
+      }
+      td {
+        white-space: normal;
+        overflow-wrap: anywhere;
+      }
+      .line .end {
+        margin-left: 0;
+      }
+      h1 {
+        font-size: 24px;
+      }
+      header {
+        gap: 4px;
+      }
+      .metrics b {
+        font-size: 25px;
+      }
+      .metrics small {
+        font-size: 11px;
+      }
+    }
+  </style>
+  <header>
+    <div class="brand">
+      <svg width="34" height="34" viewBox="0 0 34 34">
+        <rect width="34" height="34" rx="10" fill="#057960" />
+        <path d="M9 25V15h6v10zm10 0V10h6v15z" fill="white" />
+        <circle cx="12" cy="9" r="3" fill="#aff3b4" /></svg
+      >factori.com
+    </div>
+    <span class="end pill">Independent demo · v1.0.0</span
+    ><span class="avatar">BP</span>
+  </header>
+  <nav id="tabs"></nav>
+  <main id="app"></main>
+  <dialog id="modal"></dialog>
+  <script>
+    const stages = ["Applied", "Screened", "Interview", "Offer", "Hired"],
+      tones = ["#8395af", "#4984e6", "#9166db", "#eba43e", "#11a47f"],
+      roles = {
+        "Full Stack Developer": ["React", "Node.js", "SQL", "Git"],
+        "Angular Developer": ["Angular", "TypeScript", "RxJS", "Git"],
+        "HR Executive": ["Recruitment", "Excel", "Payroll", "Onboarding"],
+      },
+      tasks = [
+        "Verify joining documents",
+        "Provision company accounts",
+        "Complete induction",
+        "Finish role training",
+        "Hold day 30 review",
+      ];
+    const originalSeed = () => ({
+      people: [
+        "Aanya Rao",
+        "Arjun Nair",
+        "Diya Shah",
+        "Kabir Das",
+        "Meera Iyer",
+        "Nikhil Roy",
+        "Sara Khan",
+        "Dev Patel",
+        "Riya Sen",
+        "Vikram Kumar",
+        "Priya Menon",
+        "Kiran Raj",
+      ].map((name, i) => ({
+        name,
+        role: Object.keys(roles)[i % 3],
+        cv: [
+          "Built React apps with Node.js, SQL and Git.",
+          "Angular and TypeScript developer using RxJS.",
+          "Recruitment, Excel and onboarding experience.",
+        ][i % 3],
+        stage: [0, 1, 2, 3, 4, 0, 0, 1, 2, 0, 1, 0][i],
+        done: i === 4 ? [0, 1] : [],
+        date: "2026-12-22T11:00",
+        start: "2027-01-04",
+        pay: 600000,
+      })),
+      log: [
+        "Created 5 onboarding tasks for Meera Iyer",
+        "Generated an offer for Kabir Das",
+        "Booked a demo interview for Diya Shah",
+        "Checked 4 skills for Arjun Nair",
+      ],
+    });
+    let data = seed(),
+      page = 3,
+      filter = -1,
+      q = "";
+    const database = !!document.querySelector("meta[name=storage]");
+    let revision = 0,
+      queue = Promise.resolve(),
+      failed = false;
+    if (!database)
+      try {
+        data = JSON.parse(localStorage.factoriV1 || "null") || data;
+      } catch {}
+    const esc = (x) =>
+      String(x)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+    const match = (p) =>
+      roles[p.role].filter((s) => p.cv.toLowerCase().includes(s.toLowerCase()));
+    function go(n, f = -1) {
+      window.scrollTo(0, 0);
+      page = n;
+      filter = f;
+      q = "";
+      render();
+    }
+    function face(p, i) {
+      return (
+        '<div class=person><span class=avatar style="background:' +
+        tones[(i + 2) % 5] +
+        '22;color:#39465a">' +
+        esc(
+          p.name
+            .split(/\s+/)
+            .map((w) => w[0])
+            .slice(0, 2)
+            .join(""),
+        ) +
+        "</span><div><b>" +
+        esc(p.name) +
+        "</b><br><small>" +
+        p.role +
+        "</small></div></div>"
+      );
+    }
+    function rows() {
+      let out = "";
+      data.people
+        .map((p, i) => [p, i])
+        .sort((a, b) => (b[1] >= 19 ? b[1] : 0) - (a[1] >= 19 ? a[1] : 0))
+        .forEach(([p, i]) => {
+          let s = p.stage;
+          if (
+            (!p.cv && p.stage === 4) ||
+            (page === 1 ? s !== 4 : filter >= 0 && filter !== s) ||
+            !(p.name + " " + p.role).toLowerCase().includes(q)
+          )
+            return;
+          out +=
+            "<tr><td>" +
+            face(p, i) +
+            "</td>" +
+            (page === 1
+              ? "<td>" +
+                p.start +
+                "</td><td>" +
+                p.done.length +
+                " / 5 tasks<progress max=5 value=" +
+                p.done.length +
+                "></progress></td>"
+              : '<td><span class=pill style="background:' +
+                tones[s] +
+                '19"><i class=dot style="--tone:' +
+                tones[s] +
+                '"></i>' +
+                stages[s] +
+                "</span></td><td>" +
+                (s && p.cv ? match(p).length + " / 4" : "—") +
+                "</td>") +
+            '<td><button class=mini onclick="openPerson(' +
+            i +
+            ')">' +
+            ["Screen", "Schedule", "Evaluate", "Review offer", "View tasks"][
+              s
+            ] +
+            " ›</button> " +
+            (s < 4
+              ? btn("Draft", "draft(" + i + ")")
+              : btn("File", "profile(" + i + ")")) +
+            "</td></tr>";
+        });
+      document.querySelector("tbody").innerHTML =
+        out || "<tr><td colspan=4>No matching records.</td></tr>";
+    }
+    function render() {
+      menu();
+      if (page >= 3) return workspace();
+      let log = data.log
+        .slice(0, page === 2 ? undefined : 5)
+        .map((x) => "<div class=entry><i>✓</i><div>" + esc(x) + "</div></div>")
+        .join("");
+      app.innerHTML =
+        "<div class=row><div><h1>" +
+        ["Hiring overview", "New joiners", "Activity history"][page] +
+        "</h1><p>" +
+        [
+          "Track candidates from application to their first day.",
+          "Manage each employee’s first 30 days.",
+          "Latest actions appear first.",
+        ][page] +
+        "</p></div>" +
+        (page
+          ? ""
+          : '<button class="primary end" onclick="add()">＋ Add candidate</button>') +
+        "</div>" +
+        (page === 2
+          ? "<section class=panel>" + log + "</section>"
+          : (page
+              ? ""
+              : '<section class=panel><div class=row><h2>Hiring pipeline</h2><button class="pill end" onclick="go(0)">All candidates · ' +
+                data.people.filter((p) => p.cv).length +
+                "</button></div><div class=stats>" +
+                stages
+                  .map(
+                    (s, i) =>
+                      '<button style="--tone:' +
+                      tones[i] +
+                      '" class="stat ' +
+                      (filter === i ? "picked" : "") +
+                      '" onclick="go(0,' +
+                      (filter === i ? -1 : i) +
+                      ')">' +
+                      s +
+                      "<b>" +
+                      data.people.filter((p) => p.cv && p.stage === i).length +
+                      "</b></button>",
+                  )
+                  .join("") +
+                "</div></section>") +
+            '<div class=grid><section class="panel list"><div class="row pad"><h2>' +
+            (page
+              ? "Onboarding checklist"
+              : filter < 0
+                ? "Candidates"
+                : stages[filter]) +
+            '</h2><input type=search class=end id=search placeholder="Search name or role" oninput="q=this.value.toLowerCase();rows()"></div><div class=scroll><table><thead><tr><th>Name & role</th><th>' +
+            (page ? "Start date" : "Stage") +
+            "</th><th>" +
+            (page ? "Progress" : "Skills found") +
+            '</th><th>Next step</th></tr></thead><tbody></tbody></table></div></section><aside class=panel><div class=row><h2>Recent activity</h2><button class="link end" onclick="go(2)">View all ›</button></div>' +
+            log +
+            "</aside></div>") +
+        '<div class="foot row">Fictional records only · No external messages<button class="link end" onclick="resetDemo()">↻ Reset demo</button></div>';
+      if (page !== 2) rows();
+    }
+    function show(title, body, action, callback) {
+      modal.innerHTML =
+        "<div class=row><h2>" +
+        esc(title) +
+        '</h2><button class="link end" aria-label="Close" onclick="modal.close()">✕</button></div><form>' +
+        body +
+        (action ? "<button class=primary>" + action + "</button>" : "") +
+        "</form>";
+      modal.querySelector("form").onsubmit = (e) => {
+        e.preventDefault();
+        callback(Object.fromEntries(new FormData(e.target)));
+      };
+      if (!modal.open) modal.showModal();
+    }
+    function resetDemo() {
+      show(
+        "Restore sample data?",
+        "<p class=note>This removes all changes in this browser.</p>",
+        "Reset demo",
+        () => {
+          data = seed();
+          month = "2026-12";
+          day = "2026-12-20";
+          team = "All teams";
+          go(3);
+          save();
+        },
+      );
+    }
+    function add() {
+      show(
+        "Add candidate",
+        '<label>Full name<input required pattern=".*\\S.*" name=name maxlength=60></label><label>Role<select name=role>' +
+          Object.keys(roles)
+            .map((r) => "<option>" + r + "</option>")
+            .join("") +
+          '</select></label><label>Sample résumé text<textarea name=cv required maxlength=8000 placeholder="React, Node.js, SQL and Git"></textarea></label>',
+        "Check skills",
+        (v) => {
+          data.people.push({ ...v, name: v.name.trim(), stage: 0, done: [] });
+          go(0);
+          save("Added " + v.name, 1);
+          openPerson(data.people.length - 1);
+        },
+      );
+    }
+    function openPerson(i) {
+      let p = data.people[i],
+        s = p.stage;
+      function next(msg, values = {}) {
+        Object.assign(p, values);
+        p.stage++;
+        if (p.stage === 4) {
+          setup(p);
+          day = p.start;
+          month = day.slice(0, 7);
+        }
+        save(msg + p.name, s === 3 ? 5 : 1);
+        go(s === 3 ? 1 : 0);
+        if (s === 3) openPerson(i);
+      }
+      if (!s)
+        return show(
+          p.name,
+          "<p>" +
+            p.role +
+            " · Keyword check only</p><div class=note>" +
+            esc(p.cv) +
+            "</div>" +
+            roles[p.role]
+              .map(
+                (x) =>
+                  "<p>" +
+                  x +
+                  " — " +
+                  (match(p).includes(x) ? "Found" : "Needs review") +
+                  "</p>",
+              )
+              .join("") +
+            "<br>",
+          "Confirm screening",
+          () => next("Reviewed skills for "),
+        );
+      if (s === 1)
+        return show(
+          "Schedule · " + p.name,
+          '<label>Interview time (IST)<input name=date type=datetime-local required value="' +
+            (p.date || "2026-12-22T11:00") +
+            '"></label><p class=note>Demo calendar only. No invitation will be sent.</p>',
+          "Schedule interview",
+          (v) => next("Scheduled " + v.date.replace("T", " ") + " IST for ", v),
+        );
+      if (s === 2)
+        return show(
+          "Evaluate · " + p.name,
+          "<p>Interview · " +
+            p.date.replace("T", " ") +
+            ' IST</p><label>Interview feedback<textarea name=feedback required></textarea></label><label>Annual CTC (₹)<input type=number name=pay required min=1 max=99999999 value=600000></label><label>Joining date<input type=date name=start min="' +
+            p.date.slice(0, 10) +
+            '" required value="' +
+            (p.date.slice(0, 10) > "2027-01-04"
+              ? p.date.slice(0, 10)
+              : "2027-01-04") +
+            '"></label>',
+          "Generate draft offer",
+          (v) => {
+            next("Generated an offer for ", v);
+            openPerson(i);
+          },
+        );
+      if (s === 3)
+        return show(
+          "Offer letter · Demo",
+          "<div class=note>Dear " +
+            esc(p.name) +
+            ",\n\nWe are pleased to offer you the position of " +
+            p.role +
+            " at factori.com (interview demo), Bengaluru.\n\nStart date — " +
+            p.start +
+            "\nAnnual CTC — ₹" +
+            Number(p.pay).toLocaleString("en-IN") +
+            '\n\nPlease confirm your acceptance and joining date.\n\nPeople Operations</div><button type=button onclick="window.print()">Print / PDF</button> ',
+          "Simulate acceptance",
+          () => next("Created 5 onboarding tasks for "),
+        );
+      show(
+        p.name,
+        "<p>" +
+          p.role +
+          " · Starts " +
+          p.start +
+          " · Day 30 " +
+          shift(p.start, 29) +
+          "</p>" +
+          field(
+            "Document reference (demo only)",
+            "doc",
+            p.doc || "",
+            "text",
+            "",
+          ) +
+          tasks
+            .map(
+              (t, j) =>
+                "<label class=check><input type=checkbox name=" +
+                j +
+                " " +
+                (p.done.includes(j) ? "checked" : "") +
+                ">" +
+                t +
+                "</label>",
+            )
+            .join(""),
+        "Save progress",
+        (v) => {
+          if (v[0] && !v.doc.trim())
+            return alert("Enter a sample document reference first.");
+          let provision = v[1] && !p.done.includes(1);
+          p.doc = v.doc;
+          delete v.doc;
+          p.done = Object.keys(v).map(Number);
+          p.account = p.done.includes(1) ? "Demo account ready" : "Pending";
+          save(
+            p.name + " completed " + p.done.length + " of 5 tasks",
+            provision ? 1 : 0,
+          );
+        },
+      );
+    }
+
+    function setup(p) {
+      Object.assign(p, {
+        team: p.role === "HR Executive" ? "People" : "Engineering",
+        course: false,
+        records: {},
+        reviews: {},
+        work: [],
+        doc: p.done.length ? "DOC-104" : "",
+        account: p.done.includes(1) ? "Demo account ready" : "Pending",
+      });
+    }
+    function seed() {
+      let d = originalSeed();
+      d.people[4].start = "2026-12-15";
+      setup(d.people[4]);
+      [
+        "Ravi Mohan",
+        "Leela Das",
+        "Maya Patel",
+        "Nina Raj",
+        "Naveen Rao",
+        "Kavya Nair",
+        "Ishaan Dev",
+      ].forEach((name, j) => {
+        let p = {
+          name,
+          role: Object.keys(roles)[j % 3],
+          stage: 4,
+          done: [0, 1, 2, 3, 4],
+          cv: "",
+          start: "2025-04-01",
+          pay: 480000 + j * 60000,
+        };
+        setup(p);
+        p.course = "2026-11-01";
+        p.score = j === 1 ? undefined : 100;
+        p.records["2026-12-18"] =
+          j === 2
+            ? "Leave requested"
+            : j === 3
+              ? "Correction requested"
+              : "Present";
+        p.work.push({
+          title: [
+            "Release review",
+            "Test the leave form",
+            "Review induction plan",
+            "Update API guide",
+            "Check mobile layout",
+            "Prepare payroll inputs",
+            "Deploy staging build",
+          ][j],
+          due: "2026-12-" + (18 + j),
+          done: j === 0,
+          reports: [],
+        });
+        d.people.push(p);
+      });
+      return { ...d, register: {}, letters: [], events: [], inputs: {} };
+    }
+    const pages = [
+      "Hiring",
+      "Onboarding",
+      "Activity",
+      "Overview",
+      "Training",
+      "Assessments",
+      "Time & leave",
+      "Payroll inputs",
+      "Performance",
+      "Tasks",
+      "Letters & records",
+      "Compliance",
+      "Exits",
+      "Automation",
+    ];
+    const order = [3, 0, 1, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 2];
+    const icons = [
+      "M3 7h18v13H3z M8 7V4h8v3 M3 12h18",
+      "M5 20v-3a5 5 0 0 1 10 0v3 M10 4a3 3 0 1 0 .1 0 M19 6v6m-3-3h6",
+      "M3 12h5l3-8 3 16 3-8h4",
+      "M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z",
+      "M2 8l10-5 10 5-10 5z M6 11v6l6 3 6-3v-6",
+      "M5 4h14v16H5z M8 12l3 3 5-6",
+      "M12 3a9 9 0 1 0 .1 0 M12 7v5l4 2",
+      "M3 5h18v14H3z M12 9a3 3 0 1 0 .1 0",
+      "M3 20V4 M3 20h18 M6 15l5-6 3 3 6-7",
+      "M3 6l2 2 3-4 M11 6h10 M3 15l2 2 3-4 M11 15h10",
+      "M5 3h10l4 4v14H5z M9 11h6 M9 15h6",
+      "M12 2l8 4v6q0 6-8 10-8-4-8-10V6z M8 11l3 3 5-6",
+      "M11 3H4v18h7 M9 12h12l-4-4 M21 12l-4 4",
+      "M14 2L4 14h7l-1 8 10-13h-7z",
+    ];
+    let month = "2026-12",
+      day = "2026-12-20",
+      team = "All teams";
+    const shift = (d, n) =>
+      new Date(Date.parse(d) + n * 864e5).toISOString().slice(0, 10);
+    const cash = (n) => "₹" + Math.round(n).toLocaleString("en-IN");
+    const btn = (t, f, c = "mini") =>
+      '<button type=button class="' +
+      c +
+      '" onclick="' +
+      f +
+      '">' +
+      t +
+      "</button>";
+    const field = (t, n, v = "", type = "text", attrs = "required") =>
+      "<label>" +
+      t +
+      '<input name="' +
+      n +
+      '" type="' +
+      type +
+      '" value="' +
+      esc(v) +
+      '" ' +
+      attrs +
+      "></label>";
+    const opts = (arr, val) =>
+      arr
+        .map(
+          (x) =>
+            "<option " +
+            (val === x ? "selected" : "") +
+            ">" +
+            esc(x) +
+            "</option>",
+        )
+        .join("");
+    const pick = (t, n, arr, val) =>
+      "<label>" +
+      t +
+      '<select name="' +
+      n +
+      '">' +
+      opts(arr, val) +
+      "</select></label>";
+    const tag = (x, w = false) =>
+      '<span class="pill ' + (w ? "warn" : "tag") + '">' + esc(x) + "</span>";
+    const panel = (t, b) =>
+      "<section class=panel><h2>" + t + "</h2>" + b + "</section>";
+    const line = (a, b) =>
+      '<div class="row line wrap"><div>' +
+      a +
+      "</div><div class=end>" +
+      b +
+      "</div></div>";
+    const table = (heads, rows) =>
+      '<section class="panel list scroll"><table><thead><tr>' +
+      heads.map((h) => "<th>" + h + "</th>").join("") +
+      "</tr></thead><tbody>" +
+      rows
+        .map(
+          (row) =>
+            "<tr>" +
+            row
+              .map(
+                (x, k) =>
+                  '<td data-label="' +
+                  (k && k < heads.length - 1 ? heads[k] : "") +
+                  '">' +
+                  x +
+                  "</td>",
+              )
+              .join("") +
+            "</tr>",
+        )
+        .join("") +
+      "</tbody></table>" +
+      (rows.length ? "" : "<p class=pad>No records for this selection.</p>") +
+      "</section>";
+    function menu() {
+      tabs.innerHTML = order
+        .map(
+          (i) =>
+            (({ 3: "Workspace", 0: "Talent", 6: "Operations", 13: "Reports" })[
+              i
+            ]
+              ? "<small>" +
+                { 3: "Workspace", 0: "Talent", 6: "Operations", 13: "Reports" }[
+                  i
+                ] +
+                "</small>"
+              : "") +
+            '<button class="' +
+            (page === i ? "active" : "") +
+            '" onclick="go(' +
+            i +
+            ')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="' +
+            icons[i] +
+            '"/></svg>' +
+            pages[i] +
+            "</button>",
+        )
+        .join("");
+    }
+    function save(msg, auto = 0) {
+      if (msg) {
+        data.log.unshift(msg);
+        data.events.unshift({ month, page, msg, auto });
+      }
+      if (database) {
+        const snapshot = JSON.stringify(data);
+        queue = queue
+          .then(async () => {
+            if (failed) return;
+            let r = await fetch("/api/workspace", {
+              method: "PUT",
+              headers: { "Content-Type": "application/json" },
+              body: '{"revision":' + revision + ',"data":' + snapshot + "}",
+            });
+            if (!r.ok) throw Error("Save conflict or server error");
+            revision = (await r.json()).revision;
+          })
+          .catch(() => {
+            failed = true;
+            alert("Changes not saved. Reload the page before continuing.");
+            app.inert = tabs.inert = true;
+          });
+      } else
+        try {
+          localStorage.factoriV1 = JSON.stringify(data);
+        } catch {
+          alert(
+            "Browser storage unavailable. Changes last only for this session.",
+          );
+        }
+      modal.close();
+      render();
+    }
+    const person = (i) => data.people[i];
+    const staff = () =>
+      data.people.map((p, i) => ({ ...p, i })).filter((p) => p.stage === 4);
+    function draft(i) {
+      let p = person(i);
+      printDoc(
+        "Candidate message",
+        "Hi " +
+          p.name +
+          ",\n\n" +
+          [
+            "Thank you for applying. Your application is under review.",
+            "Please share your availability for an interview.",
+            "Your interview is scheduled for " +
+              p.date.replace("T", " ") +
+              " IST. Please confirm your availability.",
+            "Please review your draft offer and confirm your joining date.",
+          ][p.stage] +
+          "\n\nRole — " +
+          p.role +
+          "\nPeople team · factori.com",
+      );
+    }
+    function printDoc(t, body) {
+      show(
+        t,
+        "<small>factori.com · Independent sample · Not valid for official use</small><div class=note>" +
+          esc(body) +
+          "</div>" +
+          btn("Print / PDF", "window.print()"),
+      );
+    }
+    function profile(i) {
+      let p = person(i);
+      printDoc(
+        "Employee record",
+        p.name +
+          "\n" +
+          p.role +
+          " · " +
+          p.team +
+          "\nJoined " +
+          p.start +
+          "\n" +
+          (p.doc || "Document pending") +
+          " · " +
+          (p.done.includes(0)
+            ? "Verification confirmed by operator"
+            : "Unverified") +
+          "\n" +
+          p.account +
+          "\nInterview notes — " +
+          (p.feedback || "No notes") +
+          "\nTraining — " +
+          (p.course || "Pending") +
+          "\nAssessment — " +
+          (p.score ?? "Pending") +
+          "\n" +
+          (p.exit ? "Last day " + p.exit.last : "Active"),
+      );
+    }
+    function period() {
+      return (
+        '<input aria-label="Reporting month" type=month min=2000-01 max=2099-12 value="' +
+        month +
+        '" onchange="if(this.value){month=this.value;day=month+\'-01\';render()}">'
+      );
+    }
+    function workspace() {
+      const all = staff(),
+        active = all.filter(
+          (p) => p.start <= day && (!p.exit || p.exit.last >= day),
+        ),
+        list = active.filter((p) => team === "All teams" || p.team === team);
+      let title = pages[page],
+        sub = "",
+        control = "",
+        html = "";
+      const roster = (h, f, ps = active) =>
+        table(
+          ["Employee", ...h],
+          ps.map((p) => [face(p, p.i), ...f(p, p.i)]),
+        );
+      const byMonth = (p) =>
+        Object.entries(p.records).filter(([d]) => d.startsWith(month));
+      const checkDate =
+        '<input type=date aria-label="Demo date" value="' +
+        day +
+        '" onchange="if(this.value){day=this.value;month=day.slice(0,7);render()}">';
+      if (page === 3) {
+        title = "People overview";
+        sub = "Bengaluru · Sample workspace for the CEO and team managers";
+        control =
+          '<select aria-label="Team view" onchange="team=this.value;render()">' +
+          opts(["All teams", "Engineering", "People"], team) +
+          "</select>" +
+          checkDate;
+        let todos = list
+            .flatMap((p) =>
+              p.work
+                .filter((w) => !w.done)
+                .map((w) => ({ ...w, name: p.name })),
+            )
+            .sort((a, b) => a.due.localeCompare(b.due)),
+          pending = list.filter((p) =>
+            byMonth(p).some(([d, v]) => v.includes("requested")),
+          ),
+          rate = list.filter((p) => p.score === 100).length;
+        html =
+          "<div class=metrics>" +
+          [
+            ["Active employees", list.length, "As of " + day, 10],
+            [
+              "Onboarding",
+              list.filter((p) => p.done.length < 5).length,
+              "Open checklists",
+              1,
+            ],
+            ["Certified", rate + " / " + list.length, "Role assessments", 5],
+            [
+              "Open tasks",
+              todos.length,
+              todos.filter((w) => w.due < day).length + " overdue",
+              9,
+            ],
+          ]
+            .map(([t, v, l, n]) =>
+              btn(
+                "<span>↗</span>" +
+                  t +
+                  "<b>" +
+                  v +
+                  "</b><small>" +
+                  l +
+                  "</small>",
+                "go(" + n + ")",
+                "panel",
+              ),
+            )
+            .join("") +
+          "</div>";
+        let pipeline = data.people.filter(
+          (p) =>
+            team === "All teams" ||
+            (p.role === "HR Executive" ? "People" : "Engineering") === team,
+        );
+        let counts = stages.map(
+          (s, i) =>
+            pipeline.filter(
+              (p) => p.stage === i && (i !== 4 || p.start.startsWith(month)),
+            ).length,
+        );
+        html +=
+          "<div class=split>" +
+          panel(
+            "Hiring pipeline",
+            "<p>Open applications and hires starting in " +
+              month +
+              "</p>" +
+              stages
+                .map(
+                  (s, j) =>
+                    "<div class=bar><span>" +
+                    s +
+                    '</span><div><i style="background:' +
+                    ["#0a6755", "#269b7f", "#57bda2", "#efb34b", "#7587d5"][j] +
+                    ";width:" +
+                    (100 * counts[j]) / Math.max(1, ...counts) +
+                    '%"></i></div><b>' +
+                    counts[j] +
+                    "</b></div>",
+                )
+                .join(""),
+          ) +
+          panel(
+            "Needs attention",
+            line("Time requests · " + pending.length, btn("Review", "go(6)")) +
+              line(
+                "Training pending · " + list.filter((p) => !p.course).length,
+                btn("Training", "go(4)"),
+              ) +
+              line(
+                "Uncertified · " + (list.length - rate),
+                btn("Assess", "go(5)"),
+              ) +
+              line(
+                "Reviews due · " + list.filter((p) => !p.reviews[month]).length,
+                btn("Review", "go(8)"),
+              ),
+          ) +
+          "</div>";
+        html += panel(
+          "Upcoming & overdue work",
+          todos
+            .slice(0, 5)
+            .map((w) =>
+              line(
+                "<b>" + esc(w.title) + "</b><p>" + esc(w.name) + "</p>",
+                tag(w.due, w.due < day),
+              ),
+            )
+            .join("") || "<p>All caught up.</p>",
+        );
+      }
+
+      if (page === 4 || page === 5) {
+        sub =
+          "One short lesson and a two-question assessment for each role. Both answers must be correct.";
+        control = checkDate;
+        html = roster(
+          ["Programme", "Attendance", "Result", "Action"],
+          (p, i) => [
+            lessons[p.role][0],
+            p.course || "Not attended",
+            p.score == null ? "Pending" : tag(p.score + "%", p.score < 100),
+            page === 4 || !p.course
+              ? btn("Open lesson", "learn(" + i + ")")
+              : p.score === 100
+                ? btn("Certificate", "cert(" + i + ")")
+                : btn("Start test", "test(" + i + ")"),
+          ],
+        );
+      }
+      if (page === 6) {
+        control = checkDate + btn("Export CSV", "timeCSV()");
+        sub =
+          "Capture a day, request a correction or review outstanding requests for " +
+          month +
+          ".";
+        let requests = all.flatMap((p) =>
+          byMonth(p)
+            .filter(([d, v]) => v.includes("requested"))
+            .map(([d, v]) =>
+              line(
+                esc(p.name) + " · " + d + " · " + v,
+                btn("Approve", "approve(" + p.i + ",'" + d + "',true)") +
+                  " " +
+                  btn("Decline", "approve(" + p.i + ",'" + d + "',false)"),
+              ),
+            ),
+        );
+        html =
+          panel(
+            "Pending decisions",
+            requests.join("") || "<p>No pending requests.</p>",
+          ) +
+          roster(
+            ["Selected day", "Present days", "Paid leave", "Action"],
+            (p, i) => [
+              p.records[day] || tag("Missing", true),
+              count(p, "Present"),
+              count(p, "Paid leave"),
+              btn("Record", "timeForm(" + i + ")"),
+            ],
+          );
+      }
+      if (page === 7) {
+        control = period() + btn("Accounts CSV", "payCSV()", "primary");
+        sub =
+          "Illustrative calendar-day proration. Missing days are flagged. Only recorded unpaid leave is deducted. Review before export.";
+        let ps = payPeople(),
+          tot = ps.reduce((s, p) => s + pay(p).total, 0);
+        html =
+          panel(
+            "Estimated inputs · " + cash(tot),
+            "<p>Annual CTC ÷ 12 × eligible fraction + incentives − deductions. Excludes taxes, benefits and statutory calculations.</p>",
+          ) +
+          roster(
+            [
+              "Status",
+              "Days paid",
+              "Missing / pending",
+              "Incentive",
+              "Deduction",
+              "Estimate",
+              "",
+            ],
+            (p, i) => {
+              let r = pay(p);
+              return [
+                r.status,
+                r.days,
+                tag(r.missing + " / " + r.pending, r.missing + r.pending > 0),
+                cash(r.bonus),
+                cash(r.deduct),
+                cash(r.total),
+                btn("Edit", "adjust(" + i + ")"),
+              ];
+            },
+            ps,
+          );
+      }
+      if (page === 8) {
+        control = period();
+        sub =
+          "Monthly review cycle · Achievement is capped at 100% of the target incentive. Approved amounts feed payroll.";
+        html = roster(
+          ["Goal", "Achievement", "Incentive", "Action"],
+          (p, i) => {
+            let r = p.reviews[month];
+            return [
+              esc(r?.goal || "No goal"),
+              r ? r.actual + " / " + r.target : "—",
+              cash(r?.bonus || 0),
+              btn(r ? "Edit review" : "Set goal", "review(" + i + ")") +
+                (r ? " " + btn("Letter", "letter(" + i + ",3)") : ""),
+            ];
+          },
+          payPeople(),
+        );
+      }
+      if (page === 9) {
+        control = checkDate + btn("＋ Assign task", "assign()", "primary");
+        sub = "Daily reports, deadlines and completion across the workforce.";
+        html = table(
+          ["Owner", "Task", "Deadline", "Latest report", "Action"],
+          all.flatMap((p) =>
+            p.work.map((w, j) => [
+              face(p, p.i),
+              esc(w.title),
+              tag(w.due, !w.done && w.due < day),
+              esc(w.reports.at(-1) || "No report"),
+              btn(
+                w.done ? "Completed" : "Update",
+                "report(" + p.i + "," + j + ")",
+              ),
+            ]),
+          ),
+        );
+      }
+      if (page === 10) {
+        control = period();
+        sub =
+          "Generate draft letters from employee records and the selected review cycle.";
+        html =
+          roster(
+            ["Joining date", "Status", "Documents"],
+            (p, i) => [
+              p.start,
+              p.exit ? "Exit recorded" : "On file",
+              btn("View file", "profile(" + i + ")") +
+                " " +
+                btn("Create letter", "chooseLetter(" + i + ")"),
+            ],
+            all,
+          ) +
+          panel(
+            "Generated drafts",
+            data.letters
+              .map((l, j) =>
+                line(
+                  esc(l.title + " · " + l.name + " · " + l.month),
+                  btn("Open", "readLetter(" + j + ")"),
+                ),
+              )
+              .join("") || "<p>No letters generated yet.</p>",
+          );
+      }
+      if (page === 11) {
+        control = period() + btn("Register CSV", "exportRegister()");
+        sub =
+          "Internal review checklist only. Enter dates and evidence after professional verification. No filings are submitted.";
+        html = table(
+          [
+            "Register",
+            "Owner",
+            "Due date",
+            "Evidence reference",
+            "Status",
+            "Action",
+          ],
+          registers.map((x, j) => {
+            let r = data.register[month + j] || {};
+            return [
+              x,
+              esc(r.owner || "Unassigned"),
+              r.due || "Unset",
+              esc(r.ref || "—"),
+              tag(
+                r.ref
+                  ? "Recorded"
+                  : r.due && r.due < day
+                    ? "Overdue"
+                    : "Pending",
+                !r.ref,
+              ),
+              btn("Update", "compliance(" + j + ")"),
+            ];
+          }),
+        );
+      }
+      if (page === 12) {
+        sub =
+          "Track resignation, notice, asset returns, access removal and illustrative settlement.";
+        control = checkDate;
+        html = roster(
+          ["Resignation", "Last day", "Remaining", "Action"],
+          (p, i) => [
+            p.exit?.date || "—",
+            p.exit?.last || "—",
+            p.exit
+              ? Math.max(
+                  0,
+                  (Date.parse(p.exit.last) - Date.parse(day)) / 864e5,
+                ) + " days"
+              : "—",
+            btn(
+              p.exit?.closed
+                ? "Statement"
+                : p.exit
+                  ? "Clearance"
+                  : "Record exit",
+              "exitForm(" + i + ")",
+            ),
+          ],
+          all,
+        );
+      }
+      if (page === 13) {
+        control = period();
+        sub =
+          "Demo activity by reporting month. Automated steps are generated outputs. Human steps are saved decisions. These figures do not measure unattended production HR.";
+        html =
+          table(
+            ["Function", "Human steps", "Automatic steps", "Automatic share"],
+            order
+              .filter((n) => ![2, 3, 13].includes(n))
+              .map((n) => {
+                let e = data.events.filter(
+                    (x) => x.month === month && x.page === n,
+                  ),
+                  a = e.reduce((s, x) => s + x.auto, 0);
+                return [
+                  pages[n],
+                  e.length,
+                  a,
+                  e.length
+                    ? Math.round((100 * a) / (a + e.length)) + "%"
+                    : "No events",
+                ];
+              }),
+          ) +
+          panel(
+            "Event history",
+            data.events
+              .filter((e) => e.month === month)
+              .map((e) =>
+                line(esc(e.msg), pages[e.page] + " · " + e.auto + " automatic"),
+              )
+              .join("") ||
+              "<p>Complete a workflow to populate this report.</p>",
+          );
+      }
+      app.innerHTML =
+        '<div class="row wrap"><div style="flex:1;min-width:230px"><div class=intro>People operations</div><h1>' +
+        title +
+        "</h1><p>" +
+        sub +
+        "</p></div>" +
+        control +
+        "</div>" +
+        html +
+        '<div class="foot row wrap">Fictional records · ' +
+        (database ? "Local SQLite" : "Browser storage") +
+        " · " +
+        month +
+        btn("Reset demo", "resetDemo()", "link end") +
+        "</div>";
+    }
+    const lessons = {
+      "Full Stack Developer": [
+        "API reliability",
+        "Validate incoming data on the server. Use an idempotency key to avoid duplicate writes on retries.",
+        [
+          "Where should API input be validated?",
+          "Server",
+          "Only in the browser",
+        ],
+        [
+          "What prevents duplicate retry writes?",
+          "A new colour scheme",
+          "An idempotency key",
+        ],
+      ],
+      "Angular Developer": [
+        "Angular templates",
+        "Use the async pipe to display observable values. Use a stable ID to track list items across reordering.",
+        ["Which pipe consumes an observable?", "Date", "Async"],
+        [
+          "What should identify reordered items?",
+          "Stable ID",
+          "Changing index",
+        ],
+      ],
+      "HR Executive": [
+        "Employee records",
+        "Restrict employee files to authorised roles. Verify document details before marking them complete.",
+        ["Who should see employee files?", "Authorised staff", "All visitors"],
+        [
+          "When should you mark documents complete?",
+          "On upload",
+          "After verification",
+        ],
+      ],
+    };
+    function learn(i) {
+      let p = person(i),
+        l = lessons[p.role];
+      show(
+        l[0],
+        "<p>" + esc(p.name) + "</p><div class=note>" + l[1] + "</div>",
+        "Record attendance & completion",
+        () => {
+          p.course = day;
+          p.done = [...new Set([...p.done, 3])];
+          save("Training completed by " + p.name, 1);
+          go(5);
+        },
+      );
+    }
+    function test(i) {
+      let p = person(i),
+        l = lessons[p.role];
+      show(
+        l[0],
+        l
+          .slice(2)
+          .map(
+            ([q, a, b], j) =>
+              "<label>" +
+              q +
+              "<select required name=q" +
+              j +
+              '><option value="">Choose</option>' +
+              opts([a, b]) +
+              "</select></label>",
+          )
+          .join(""),
+        "Score test",
+        (v) => {
+          let k = p.role === "Angular Developer" ? 2 : 1;
+          p.score =
+            50 * (Number(v.q0 === l[2][k]) + Number(v.q1 === l[3][3 - k]));
+          p.exam = day;
+          save(p.name + " scored " + p.score + "%", 1);
+          if (p.score === 100) cert(i);
+          else
+            show(
+              "Score · " + p.score + "%",
+              "<p>Review the lesson and retry.</p>",
+            );
+        },
+      );
+    }
+    function cert(i) {
+      let p = person(i);
+      printDoc(
+        "Certificate of completion",
+        p.name +
+          "\n" +
+          p.role +
+          "\n\n" +
+          lessons[p.role][0] +
+          "\nScore 100% · " +
+          (p.exam || p.course) +
+          "\nRecord FC-" +
+          (i + 101),
+      );
+    }
+    function timeForm(i) {
+      let p = person(i);
+      show(
+        p.name,
+        day +
+          pick(
+            "Day status",
+            "status",
+            [
+              "Present",
+              "Unpaid leave",
+              "Leave requested",
+              "Correction requested",
+            ],
+            p.records[day],
+          ),
+        "Save day",
+        (v) => {
+          p.records[day] = v.status;
+          save(p.name + " · " + day + " · " + v.status, 1);
+        },
+      );
+    }
+    function approve(i, d, yes) {
+      let p = person(i);
+      if (yes)
+        p.records[d] =
+          p.records[d] === "Leave requested" ? "Paid leave" : "Present";
+      else delete p.records[d];
+      save(p.name + " · " + d + (yes ? " approved" : " declined"), 1);
+    }
+    const count = (p, s) =>
+      Object.entries(p.records).filter(
+        ([d, v]) => d.startsWith(month) && v === s,
+      ).length;
+    const last = (m) =>
+      new Date(Date.UTC(+m.slice(0, 4), +m.slice(5), 0))
+        .toISOString()
+        .slice(0, 10);
+    const payPeople = () =>
+      staff().filter(
+        (p) =>
+          p.start <= last(month) && (!p.exit || p.exit.last >= month + "-01"),
+      );
+    function pay(p, m = month) {
+      let from = p.start > m + "-01" ? p.start : m + "-01",
+        to = p.exit && p.exit.last < last(m) ? p.exit.last : last(m);
+      let days = 0,
+        missing = 0,
+        pending = 0;
+      for (let d = from; d <= to; d = shift(d, 1)) {
+        let v = p.records[d];
+        if (!v) missing++;
+        if (v?.includes("requested")) pending++;
+        if (v !== "Unpaid leave") days++;
+      }
+      let a = data.inputs[m + p.i] || {},
+        bonus = +(a.extra || 0) + (p.reviews[m]?.bonus || 0),
+        deduct = +(a.deduct || 0),
+        total =
+          Math.round(((p.pay / 12) * days) / Number(last(m).slice(-2))) +
+          bonus -
+          deduct;
+      return {
+        status:
+          [
+            p.start.startsWith(m) ? "Joiner" : "",
+            p.exit?.last.startsWith(m) ? "Exit" : "",
+          ]
+            .filter(Boolean)
+            .join(" + ") || "Existing",
+        days,
+        missing,
+        pending,
+        bonus,
+        deduct,
+        total,
+      };
+    }
+    const num = (t, n, v = 0, min = 0) =>
+      field(t, n, v, "number", "required min=" + min + " max=99999999");
+    function adjust(i) {
+      let p = person(i),
+        a = data.inputs[month + i];
+      show(
+        p.name,
+        num("Additional incentive", "extra", a?.extra) +
+          num("Other deductions", "deduct", a?.deduct),
+        "Save inputs",
+        (v) => {
+          data.inputs[month + i] = v;
+          save("Updated payroll for " + p.name, 1);
+        },
+      );
+    }
+    function review(i) {
+      let p = person(i),
+        r = p.reviews[month];
+      show(
+        "Review · " + p.name,
+        field("Goal", "goal", r?.goal) +
+          num("Target", "target", r?.target || 10, 1) +
+          num("Achieved", "actual", r?.actual) +
+          num("Maximum incentive", "cap", r?.cap ?? 5000) +
+          num("Proposed annual increment (%)", "increase", r?.increase ?? 5),
+        "Approve demo review",
+        (v) => {
+          v.bonus = Math.round(Math.min(1, v.actual / v.target) * v.cap);
+          p.reviews[month] = v;
+          save("Calculated incentive for " + p.name + " · " + cash(v.bonus), 2);
+        },
+      );
+    }
+    function assign() {
+      let a = staff().filter(
+        (p) => p.start <= day && (!p.exit || p.exit.last >= day),
+      );
+      if (!a.length) return show("No active employees", "Select another date.");
+      show(
+        "New task",
+        "<label>Employee<select name=id>" +
+          a
+            .map(
+              (p) => "<option value=" + p.i + ">" + esc(p.name) + "</option>",
+            )
+            .join("") +
+          "</select></label>" +
+          field("Task", "title") +
+          field("Deadline", "due", day, "date"),
+        "Assign",
+        (v) => {
+          person(v.id).work.push({ ...v, reports: [], done: false });
+          save("Assigned " + v.title + " to " + person(v.id).name);
+        },
+      );
+    }
+    function report(i, j) {
+      let w = person(i).work[j];
+      show(
+        w.title,
+        "<div class=note>" +
+          esc(w.reports.join("\n") || "No updates yet") +
+          "</div>" +
+          field("Daily report", "note") +
+          pick(
+            "Status",
+            "status",
+            ["In progress", "Complete"],
+            w.done ? "Complete" : "",
+          ),
+        "Save report",
+        (v) => {
+          w.reports.push(day + " · " + v.note);
+          w.done = v.status === "Complete";
+          save(person(i).name + " · " + w.title + " · " + v.status);
+        },
+      );
+    }
+
+    const types = [
+      "Appointment",
+      "Confirmation",
+      "Promotion",
+      "Increment",
+      "Warning",
+      "Experience",
+      "Relieving",
+      "Appraisal",
+    ];
+    function chooseLetter(i) {
+      show(
+        person(i).name,
+        pick("Letter type", "type", types),
+        "Continue",
+        (v) => letter(i, types.indexOf(v.type)),
+      );
+    }
+    function letter(i, k) {
+      let p = person(i),
+        r = p.reviews[month];
+      if ([3, 7].includes(k) && !r)
+        return show(
+          "Review required",
+          "<p>Approve a review for " +
+            month +
+            " first.</p>" +
+            btn("Performance", "modal.close();go(8)"),
+        );
+      if (k === 6 && !p.exit?.closed)
+        return show(
+          "Exit pending",
+          "Complete exit clearances before generating a relieving letter.",
+        );
+      function create(detail = "") {
+        let body = [
+          "Your appointment as " +
+            p.role +
+            " starts on " +
+            p.start +
+            " at an annual CTC of " +
+            cash(p.pay) +
+            ".",
+          "Your employment as " +
+            p.role +
+            " is confirmed effective " +
+            day +
+            ".",
+          "Your promotion to " + detail + " takes effect on " + day + ".",
+          "Your proposed annual CTC for the " +
+            month +
+            " review is " +
+            cash(p.pay * (1 + Number(r?.increase) / 100)) +
+            " (" +
+            r?.increase +
+            "% increase).",
+          "Please address the following concern and discuss your response with your manager.\n" +
+            detail,
+          "This confirms your service as " +
+            p.role +
+            " from " +
+            p.start +
+            " to " +
+            (p.exit?.last || day) +
+            ".",
+          "Your clearances have been recorded. Your last working day was " +
+            p.exit?.last +
+            ".",
+          "Goal — " +
+            r?.goal +
+            "\nAchievement — " +
+            r?.actual +
+            " / " +
+            r?.target +
+            "\nIncentive — " +
+            cash(r?.bonus || 0),
+        ][k];
+        data.letters.unshift({
+          name: p.name,
+          title: types[k],
+          month,
+          body:
+            "Dear " +
+            p.name +
+            ",\n\n" +
+            body +
+            "\n\nPeople Operations · factori.com",
+        });
+        save(types[k] + " draft for " + p.name, 1);
+        readLetter(0);
+      }
+      if (k === 2 || k === 4)
+        show(
+          types[k],
+          field(k === 2 ? "New role" : "Concern and next steps", "detail"),
+          "Generate",
+          (v) => create(v.detail),
+        );
+      else create();
+    }
+    function readLetter(j) {
+      let l = data.letters[j];
+      printDoc(l.title + " letter", l.body);
+    }
+    const registers = ["PF", "ESI", "Professional tax", "Statutory registers"];
+    function compliance(j) {
+      let r = data.register[month + j];
+      show(
+        registers[j],
+        field("Review owner", "owner", r?.owner) +
+          field("Internal due date", "due", r?.due || last(month), "date") +
+          field(
+            "Evidence reference · leave blank if pending",
+            "ref",
+            r?.ref,
+            "text",
+            "",
+          ),
+        "Save review",
+        (v) => {
+          data.register[month + j] = v;
+          save(registers[j] + " review updated");
+        },
+      );
+    }
+    function exitForm(i) {
+      let p = person(i),
+        x = p.exit;
+      if (!x)
+        return show(
+          "Resignation · " + p.name,
+          field(
+            "Resignation date",
+            "date",
+            day,
+            "date",
+            "required min=" + p.start,
+          ) + num("Notice days", "days", 30),
+          "Start exit",
+          (v) => {
+            if (+v.days > 365) return alert("Maximum demo notice is 365 days");
+            p.exit = { ...v, last: shift(v.date, +v.days) };
+            save("Notice calculated for " + p.name, 1);
+          },
+        );
+      if (x.closed) return printDoc("Full & final estimate", x.statement);
+      let m = x.last.slice(0, 7),
+        r = pay({ ...p, i }, m);
+      show(
+        "Exit · " + p.name,
+        "<p>Last day " +
+          x.last +
+          " · Estimated final month " +
+          cash(r.total) +
+          " · " +
+          r.missing +
+          " missing days, " +
+          r.pending +
+          " requests pending.</p>" +
+          ["Assets returned", "Accounts disabled", "Manager sign-off"]
+            .map(
+              (t, j) =>
+                "<label class=check><input type=checkbox name=c" +
+                j +
+                " " +
+                (x["c" + j] ? "checked" : "") +
+                ">" +
+                t +
+                "</label>",
+            )
+            .join("") +
+          num("Other dues payable", "dues", x.dues) +
+          num("Recoveries", "recover", x.recover) +
+          pick("Action", "action", ["Save clearance", "Close demo exit"]),
+        "Save",
+        (v) => {
+          let close = v.action === "Close demo exit";
+          if (close && (!v.c0 || !v.c1 || !v.c2 || day < x.last || r.pending))
+            return alert(
+              "Complete all checks, resolve pending requests and select the last day or later.",
+            );
+          p.exit = {
+            date: x.date,
+            days: x.days,
+            last: x.last,
+            ...v,
+            closed: close,
+            statement:
+              p.name +
+              " · " +
+              x.last +
+              "\nEstimated month " +
+              cash(r.total) +
+              " + dues " +
+              cash(v.dues) +
+              " − recoveries " +
+              cash(v.recover) +
+              "\nEstimated settlement " +
+              cash(r.total + Number(v.dues) - v.recover) +
+              "\nMissing attendance days assumed paid — " +
+              r.missing +
+              "\nSimulation only. No payment issued.",
+          };
+          save("Exit checklist updated for " + p.name, close ? 1 : 0);
+          if (close) exitForm(i);
+        },
+      );
+    }
+    function csv(name, rows) {
+      let str = rows
+        .map((row) =>
+          row
+            .map(
+              (x) =>
+                '"' +
+                String(x ?? "")
+                  .replace(/^\s*[=+@-]/, "'$&")
+                  .replaceAll('"', '""') +
+                '"',
+            )
+            .join(","),
+        )
+        .join("\r\n");
+      let a = document.createElement("a");
+      a.href = URL.createObjectURL(
+        new Blob(["\ufeff" + str], { type: "text/csv" }),
+      );
+      a.download = "DEMO-" + name + "-" + month + ".csv";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      save("Generated " + name + " CSV", 1);
+    }
+    function timeCSV() {
+      csv("attendance", [
+        ["Employee", "Date", "Status"],
+        ...staff().flatMap((p) =>
+          Object.entries(p.records)
+            .filter(([d]) => d.startsWith(month))
+            .map(([d, v]) => [p.name, d, v]),
+        ),
+      ]);
+    }
+    function payCSV() {
+      csv("accounts", [
+        [
+          "Employee",
+          "Joined",
+          "Last day",
+          "Month",
+          "Status",
+          "Paid days",
+          "Missing",
+          "Pending",
+          "Incentives",
+          "Deductions",
+          "Estimate INR",
+        ],
+        ...payPeople().map((p) => [
+          p.name,
+          p.start,
+          p.exit?.last,
+          month,
+          ...Object.values(pay(p)),
+        ]),
+      ]);
+    }
+    function exportRegister() {
+      csv("register", [
+        ["Area", "Month", "Owner", "Due", "Evidence"],
+        ...registers.map((s, j) => {
+          let r = data.register[month + j];
+          return [s, month, r?.owner, r?.due, r?.ref];
+        }),
+      ]);
+    }
+
+    if (database) {
+      tabs.inert = true;
+      fetch("/api/workspace")
+        .then((r) => r.json())
+        .then((d) => {
+          revision = d.revision;
+          data = d.data || seed();
+          tabs.inert = false;
+          render();
+        })
+        .catch(
+          () =>
+            (app.textContent =
+              "Database unavailable. Restart server and reload."),
+        );
+    } else render();
+  </script>
+</html>
