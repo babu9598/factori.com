@@ -1,0 +1,345 @@
+@let t = s.tab();
+<div class="row heading">
+  <div>
+    <h1>{{ t ? s.label : "HR overview" }}</h1>
+    <p>
+      {{
+        [
+          "Bengaluru · " + dateLabel(today()),
+          "Screen applications and manage interviews and offers.",
+          "Track joining documents and the first 30 days.",
+          "One-time sign-in links expire after 24 hours. Managers see their own department.",
+          "Assign lessons and knowledge checks. Employees complete them in Learning.",
+          "Track submissions, scores and certificates.",
+          "Record a day and review requests for " + m + ".",
+          "Estimated inputs only. Missing or pending attendance is treated as paid.",
+          "Approved incentives feed payroll, capped at the target amount.",
+          "Deadlines and daily reports across departments.",
+          "Generate and review employee documents.",
+          "Internal review only. No filings are submitted.",
+          "Notice, clearance and settlement estimates.",
+          "Generated steps include outputs triggered by a person.",
+          "Latest actions appear first.",
+        ][t]
+      }}
+    </p>
+  </div>
+  <div class="buttons">
+    @if (!t) {
+      <select
+        aria-label="Team"
+        #dept
+        [value]="team()"
+        (change)="team.set(dept.value)"
+      >
+        <option>All teams</option>
+        <option>Engineering</option>
+        <option>People</option>
+      </select>
+    }
+    @if (t <= 1) {
+      <button class="primary" (click)="add()">＋ Add candidate</button>
+    }
+    @if (t === 4 || t === 5) {
+      <button class="primary" (click)="s.assign(true)">
+        ＋ Assign training
+      </button>
+    }
+    @if ([6, 10, 12].includes(t)) {
+      <input
+        aria-label="Record date"
+        type="date"
+        #date
+        [value]="day"
+        (change)="
+          date.value && s.day.set(date.value);
+          date.value && s.month.set(date.value.slice(0, 7))
+        "
+      />
+    }
+    @if ([7, 8, 11, 13].includes(t)) {
+      <input
+        aria-label="Reporting month"
+        type="month"
+        #month
+        [value]="m"
+        (change)="
+          month.value && s.month.set(month.value);
+          month.value && s.day.set(month.value + '-01')
+        "
+      />
+    }
+    @if ([6, 7, 11].includes(t)) {
+      <button (click)="export()">Export CSV</button>
+    }
+    @if (t === 9) {
+      <button class="primary" (click)="s.assign()">＋ Assign task</button>
+    }
+  </div>
+</div>
+@switch (t) {
+  @case (0) {
+    <stat-strip [items]="stats" [clickable]="true" (pick)="metric($event)" />
+    <div class="split">
+      <section>
+        <div class="row">
+          <h2>HR inbox</h2>
+          <button class="link" (click)="s.go([6, 2, 9][inbox()])">
+            {{ ["Time & leave", "Onboarding", "All tasks"][inbox()] }} →
+          </button>
+        </div>
+        <div class="filters">
+          @for (k of ["Requests", "Onboarding", "Tasks"]; track k) {
+            <button
+              [class.active]="inbox() === $index"
+              (click)="inbox.set($index)"
+            >
+              {{ k }}　{{
+                [requests.length, joins.length, open.length][$index]
+              }}
+            </button>
+          }
+        </div>
+        <div class="inbox">
+          @switch (inbox()) {
+            @case (0) {
+              @for (x of requests; track $index) {
+                <div class="row rule">
+                  <div>
+                    <b>{{ x.p.name }}</b>
+                    <p>{{ x.p.role }}</p>
+                  </div>
+                  <div class="buttons">
+                    <small
+                      >{{ x.p.records[x.k].split(" ")[0] }} ·
+                      {{ dateLabel(x.k) }}</small
+                    ><button (click)="review(x.p, x.k)">Review</button>
+                  </div>
+                </div>
+              } @empty {
+                <p>No pending requests this month.</p>
+              }
+            }
+            @case (1) {
+              @for (p of joins; track p.i) {
+                <div class="row rule">
+                  <div>
+                    <b>{{ p.name }}</b>
+                    <p>{{ p.done.length }} of 5 complete</p>
+                  </div>
+                  <button (click)="checklist(p)">Checklist</button>
+                </div>
+              } @empty {
+                <p>All checklists complete.</p>
+              }
+            }
+            @case (2) {
+              @for (x of open; track $index) {
+                <div class="row rule">
+                  <div>
+                    <b>{{ x.cells[1] }}</b>
+                    <p>{{ x.cells[0] }} · {{ x.cells[2] }}</p>
+                  </div>
+                  <button (click)="x.actions[0].run()">Reports</button>
+                </div>
+              } @empty {
+                <p>No open tasks.</p>
+              }
+            }
+          }
+        </div>
+      </section>
+      <pipeline-chart
+        [details]="true"
+        (selectStage)="stage.set($event); s.go(1)"
+        [counts]="pipeline"
+        caption="Open candidates and this month’s hires"
+      />
+    </div>
+    <data-list
+      [directory]="true"
+      [people]="true"
+      title="Employee directory"
+      [columns]="[
+        'Employee',
+        'ID',
+        'Role',
+        'Team',
+        'Today',
+        'Training',
+        'Open tasks',
+      ]"
+      [rows]="directory"
+    />
+    <section>
+      <h2>Follow-ups</h2>
+      <div class="row rule">
+        Training incomplete · {{ incomplete }}
+        <button (click)="s.go(4)">Training</button>
+      </div>
+      <div class="row rule">
+        Reviews due · {{ due }} <button (click)="s.go(8)">Performance</button>
+      </div>
+    </section>
+  }
+  @case (1) {
+    <section>
+      <div class="filters">
+        @for (
+          l of ["All", "Applied", "Screened", "Interview", "Offer", "Hired"];
+          track l
+        ) {
+          <button
+            [class.active]="stage() === $index - 1"
+            (click)="stage.set($index - 1)"
+          >
+            {{ l }}
+          </button>
+        }
+      </div>
+    </section>
+    <data-list
+      [people]="true"
+      title="Candidates"
+      [columns]="['Name', 'Role', 'Stage', 'Skills matched', 'Interview (IST)']"
+      [rows]="hiring"
+    />
+  }
+  @case (2) {
+    <data-list
+      [people]="true"
+      title="Joining checklist"
+      [columns]="['Employee', 'Starts', 'Day 30', 'Progress', 'Account']"
+      [rows]="joining"
+    />
+  }
+  @case (3) {
+    <data-list
+      [people]="true"
+      title="Access by department"
+      [columns]="['Name', 'Team', 'Employee login', 'Manager login']"
+      [rows]="accounts"
+    />
+  }
+  @case (4) {
+    <data-list
+      [people]="true"
+      title="Programmes"
+      [columns]="[
+        'Employee',
+        'Programme',
+        'Due',
+        'Lesson',
+        'Submitted',
+        'Result',
+      ]"
+      [rows]="results"
+    />
+  }
+  @case (5) {
+    <data-list
+      [people]="true"
+      title="Assessment results"
+      [columns]="[
+        'Employee',
+        'Programme',
+        'Due',
+        'Lesson',
+        'Submitted',
+        'Score',
+      ]"
+      [rows]="results"
+    />
+  }
+  @case (6) {
+    <data-list
+      title="Pending decisions"
+      [columns]="['Name', 'Date', 'Request']"
+      [rows]="requestsTable"
+    />
+    <data-list
+      title="Attendance"
+      [columns]="['Employee', 'Selected day', 'Present days', 'Paid leave']"
+      [rows]="time"
+    />
+  }
+  @case (7) {
+    <section class="row">
+      <b>Total estimate · {{ money(total) }}</b
+      ><small
+        >Annual CTC prorated by paid days, plus incentives less deductions.
+        Excludes statutory adjustments.</small
+      >
+    </section>
+    <data-list
+      title="Accounts handoff"
+      [columns]="[
+        'Employee',
+        'Status',
+        'Paid days',
+        'Missing / pending',
+        'Incentive',
+        'Deduction',
+        'Estimate',
+      ]"
+      [rows]="payroll"
+    />
+  }
+  @case (8) {
+    <data-list
+      title="Reviews"
+      [columns]="['Employee', 'Goal', 'Achievement', 'Incentive']"
+      [rows]="performance"
+    />
+  }
+  @case (9) {
+    <data-list
+      title="Assignments"
+      [columns]="['Owner', 'Task', 'Due', 'Status', 'Latest report']"
+      [rows]="tasks"
+    />
+  }
+  @case (10) {
+    <data-list
+      title="Employee records"
+      [columns]="['Employee', 'ID', 'Role', 'Joined']"
+      [rows]="files"
+    /><data-list
+      title="Letters"
+      [columns]="['Employee', 'Document', 'Month']"
+      [rows]="drafts"
+    />
+  }
+  @case (11) {
+    <data-list
+      title="Registers"
+      [columns]="['Register', 'Owner', 'Due', 'Evidence', 'Status']"
+      [rows]="compliance"
+    />
+  }
+  @case (12) {
+    <data-list
+      title="Exit clearances"
+      [columns]="['Employee', 'Resignation', 'Last day', 'Remaining']"
+      [rows]="exits"
+    />
+  }
+  @case (13) {
+    <data-list
+      title="Automation by function"
+      [columns]="['Area', 'Actions', 'Generated steps', 'Automatic share']"
+      [rows]="automation"
+    /><data-list
+      title="Event history"
+      [columns]="['Month', 'Message', 'Generated steps']"
+      [rows]="history"
+    />
+  }
+  @case (14) {
+    <data-list title="Activity history" [columns]="['Activity']" [rows]="log" />
+  }
+}
+<div class="row">
+  <small>Fictional records · MongoDB Atlas</small
+  ><button class="link" (click)="reset()">Reset demo</button>
+</div>

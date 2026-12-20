@@ -1,5 +1,5 @@
 import { createServer } from "node:http";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { MongoClient } from "mongodb";
 import {
@@ -15,52 +15,12 @@ import {
   apply,
 } from "./access.mjs";
 const read = (f) => readFileSync(new URL(f, import.meta.url), "utf8");
-const shared = read("documents.js");
-const portal = read("portal.html").replace(
-  "</script>",
-  () => shared + "</script>",
+const shell = read("ui/index.html");
+const assets = new Map(
+  readdirSync(new URL("./dist/", import.meta.url))
+    .filter((f) => /\.(js|css)$/.test(f))
+    .map((f) => ["/assets/" + f, read("dist/" + f)]),
 );
-const hr = read("index.html")
-  .replace("<!-- mode -->", '<meta name="storage" content="atlas">')
-  .replaceAll("Local SQLite", "MongoDB Atlas")
-  .replaceAll("v1.0.0", "v1.4.0")
-  .replace(
-    '<span class="avatar">BP</span>',
-    '<b>HR Admin</b><button onclick="logoutHR()">Sign out</button>',
-  )
-  .replace(
-    'fetch("/api/workspace")',
-    'fetch("/api/workspace").then(r=>{if(!r.ok)throw Error();return r})',
-  )
-  .replace(
-    "Database unavailable. Restart server and reload.",
-    "Session expired or storage unavailable. Return to the login page.",
-  )
-  .replace(
-    "data.letters.unshift({",
-    'data.letters.unshift({ employeeId:"FC"+(1001+i),',
-  )
-  .replace(
-    "This removes all changes in this browser.",
-    "This resets the shared Atlas workspace for everyone and removes new hire accounts.",
-  )
-  .replace(
-    'p.account = p.done.includes(1) ? "Demo account ready" : "Pending";',
-    'if(!["Activated","Invited"].includes(p.account))p.account="Awaiting activation";',
-  )
-  .replace(
-    'let month = "2026-12",',
-    "let month = new Date(Date.now()+19800000).toISOString().slice(0,7),",
-  )
-  .replace(
-    'day = "2026-12-20",',
-    "day = new Date(Date.now()+19800000).toISOString().slice(0,10),",
-  )
-  .replace(
-    "shift(p.start, 29) +",
-    'shift(p.start, 29) + " · FC"+(1001+i)+"</p>"+btn("Create activation link","invite("+i+")")+"<p>" +',
-  )
-  .replace("</script>", () => shared + read("hr-addon.js") + "</script>");
 const roles = ["ceo", "hr", "manager", "employee"];
 export function createApp(collection, accounts, domain, local = false) {
   must(roles.every((r) => /^[a-f0-9]{64}:[a-f0-9]{64}$/.test(accounts[r])));
@@ -100,7 +60,7 @@ export function createApp(collection, accounts, domain, local = false) {
     res.setHeader("Referrer-Policy", "no-referrer");
     res.setHeader(
       "Content-Security-Policy",
-      "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+      "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
     );
     function send(status, obj) {
       res.writeHead(status, { "Content-Type": "application/json" });
@@ -130,10 +90,18 @@ export function createApp(collection, accounts, domain, local = false) {
       u = null;
     }
     try {
-      if (url === "/healthz") return send(200, { up: true, version: "1.4.0" });
-      if (method === "GET" && url === "/") return html(portal);
-      if (method === "GET" && url === "/hr") {
-        if (u?.role === "hr") return html(hr);
+      if (url === "/healthz") return send(200, { up: true, version: "2.0.0" });
+      const path = url.split("?")[0];
+      if (method === "GET" && assets.has(path)) {
+        res.writeHead(200, {
+          "Content-Type": path.endsWith(".css")
+            ? "text/css"
+            : "text/javascript",
+        });
+        return res.end(assets.get(path));
+      }
+      if (method === "GET" && (path === "/" || roles.includes(path.slice(1)))) {
+        if (path === "/" || u?.role === path.slice(1)) return html(shell);
         res.writeHead(302, { Location: "/" });
         return res.end();
       }
@@ -250,6 +218,8 @@ export function createApp(collection, accounts, domain, local = false) {
         cookie(s, 28800);
         return send(200, { role });
       }
+      if (method === "GET" && url === "/api/session")
+        return send(200, { signedIn: !!u });
       must(u, "Please sign in", 401);
       if (url === "/api/workspace") must(u.role === "hr");
       if (u.role === "hr" && url === "/api/me")
@@ -271,11 +241,11 @@ export function createApp(collection, accounts, domain, local = false) {
         return send(200, { revision: row.revision, data: row.data });
       if (url === "/api/workspace" && method === "PUT") {
         must(v.revision === row.revision, "Refresh HR workspace", 409);
-        if(v.reset===true){
-          row.data=fresh()
-          row.users={}
-          await write(row)
-          return send(200,{revision:row.revision})
+        if (v.reset === true) {
+          row.data = fresh();
+          row.users = {};
+          await write(row);
+          return send(200, { revision: row.revision });
         }
         const d = v.data;
         must(

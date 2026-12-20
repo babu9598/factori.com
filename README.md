@@ -1,6 +1,20 @@
-# factori.com • People Operations v1.4.0
+# factori.com • People Operations v2.0.0
 
-## Hosted workflows in 1.4.0
+## Angular application
+
+The hosted frontend lives in `ui/`. Angular 20 compiles standalone components ahead of time. The router loads one role dashboard at a time. Signals hold the session and revisioned workspace. Reactive forms handle sign-in, activation, assignments and assessments. Shared searchable tables use Angular Material pagination. RxJS drives the attendance clock and HTTP interceptor.
+
+The Node.js HTTP service serves the Angular build and enforces role and team permissions. It uses the same Atlas collections and session API as 1.4.0. No migration or reseed is needed. Login sessions are in memory, so sign in again after a restart.
+
+### Local rehearsal without Atlas
+
+Use Node.js 24. Run `npm ci --ignore-scripts` and `npm run demo`. Open the loopback address printed in the terminal. All four test usernames use the temporary password printed there. The rehearsal starts with fictional records and discards changes on exit. Never enter real employee data.
+
+### Build and test
+
+Run `npm test` to compile the Angular client, run the API isolation and workflow tests, and check the offline preview. `npm run build` runs the Angular compiler, esbuild with the Angular linker, and Sass. Generated assets stay out of Git. The root HTML files and old dashboard scripts are retained for reference and the legacy offline preview. The hosted application serves only the compiled client.
+
+### Hosted workflows
 
 - HR → User accounts creates employee and manager links for hires. Each username has a separate sign-in. Share the single-use link privately within 24 hours. Managers see their department excluding themselves. The built-in manager covers Engineering.
 - HR or manager → Training → Assign training adds a lesson, deadline and one-question check. Employees complete these in Learning. A failed check allows a retry. Role induction remains a separate two-question assessment. The overview certification count measures role induction.
@@ -45,9 +59,9 @@ For the local API version, use Node.js 24 and run `node server.mjs` from this fo
 1. Overview shows headcount, training, reviews and deadlines. Switch between the company and a team. Team filtering applies only to Overview.
 2. In Hiring, screen Aanya Rao against the role keywords. Confirm the review, schedule a simulated interview, record feedback and generate an offer. Preview a candidate message with Draft.
 3. Simulate acceptance. Enter a fictional reference such as DOC-010, confirm checks and record provisioning. The demo clock moves to the joining date. Review the 30-day checklist and appointment letter under Letters & records.
-4. Open Training, complete a role lesson and pass both questions in Assessments. Print the sample certificate.
+4. Open Training and Assessments to inspect completion and print a sample certificate. Employee submissions require the hosted build or local Angular rehearsal.
 5. Set the month to December 2026. Approve a leave or correction request in Time & leave. In Performance, record an achieved target and incentive. Verify the amount in Payroll inputs and export an illustrative Accounts CSV.
-6. Assign work in Tasks, add a daily update, generate an increment letter and review the PF, ESI, professional tax and statutory checklist. In Exits record a resignation and clear assets, accounts and manager sign-off. Use zero notice to demo immediate exit. Review the estimated settlement.
+6. Assign work in Tasks, inspect daily updates, generate an increment letter and review the PF, ESI, professional tax and statutory checklist. In Exits record a resignation and clear assets, accounts and manager sign-off. Use zero notice to demo immediate exit. Review the estimated settlement.
 7. Automation shows generated steps divided by all tracked steps per module for the selected reporting month. Activity shows chronological actions. Seed events are excluded from metrics. This is an illustrative counter, not production time savings or a verified unattended automation rate.
 
 ## Boundaries

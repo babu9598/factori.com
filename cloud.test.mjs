@@ -87,15 +87,12 @@ try {
   }
   const { manager: m, ceo: c, employee: e, hr: h } = cookies;
   const html = await (await request("/hr", h)).text();
-  assert.ok(
-    html.includes("Create activation link") && html.includes("logoutHR"),
-  );
-  new Function(html.split("<script>")[1].split("</script>")[0]);
-  new Function(
-    (await (await request("/")).text())
-      .split("<script>")[1]
-      .split("</script>")[0],
-  );
+  assert.ok(html.includes("<people-app>"));
+  assert.ok((await (await request("/assets/main.js")).text()).length > 1000);
+  for (const role of ["ceo", "manager", "employee"]) {
+    await request("/" + role, cookies[role]);
+    await request("/" + role, h, null, 302);
+  }
   assert.ok(!(await me(c)).people);
   assert.ok(
     (await me(m)).team.every((p) => !p.pay && p.team === "Engineering"),

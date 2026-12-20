@@ -2,3 +2,6 @@ demo.sqlite*
 node_modules/
 .env
 .env.*
+
+.compiled/
+dist/
