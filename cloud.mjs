@@ -92,7 +92,7 @@ export function createApp(collection, accounts, domain, local = false) {
       u = null;
     }
     try {
-      if (url === "/healthz") return send(200, { up: true, version: "2.1.0" });
+      if (url === "/healthz") return send(200, { up: true, version: "2.1.1" });
       const path = url.split("?")[0];
       if (method === "GET" && path === "/apply") return html(shell);
       if (method === "GET" && assets.has(path)) {

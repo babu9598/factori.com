@@ -12,6 +12,7 @@ import {
 } from "@angular/common/http";
 import { catchError, throwError } from "rxjs";
 import {
+  ActivatedRoute,
   RouterOutlet,
   provideRouter,
   CanActivateFn,
@@ -74,7 +75,7 @@ const guard: CanActivateFn = async (route) => {
           required
       /></label>
       <label
-        >Password<input
+        >{{ invite ? "Create password" : "Password" }}<input
           [autocomplete]="invite ? 'new-password' : 'current-password'"
           name="password"
           [type]="show() ? 'text' : 'password'"
@@ -97,7 +98,7 @@ const guard: CanActivateFn = async (route) => {
     @if (!invite) {
       <a class="applyLink" href="/apply">Apply for a role →</a>
     }
-    <small>Independent interview demo · Fictional data only · v2.1.0</small>
+    <small>Independent interview demo · Fictional data only · v2.1.1</small>
   </div>`,
 })
 class Login {
@@ -111,12 +112,27 @@ class Login {
       Validators.minLength(this.invite ? 12 : 1),
     ]),
   });
+  constructor() {
+    // Angular can reuse this component when an invitation changes only the fragment.
+    inject(ActivatedRoute).fragment.subscribe(fragment => {
+      const next = fragment?.match(/^activate\/((?:mgr)?fc\d+)\/([a-f0-9]{64})$/) ?? null;
+      if (this.invite?.[2] === next?.[2] && this.invite?.[1] === next?.[1]) return;
+      this.invite = next;
+      this.show.set(false);
+      this.s.error.set("");
+      this.form.controls.password.setValidators([Validators.required, Validators.minLength(next ? 12 : 1)]);
+      this.form.reset({username: next?.[1] || "", password: ""});
+    });
+  }
   submit() {
+    if (this.invite && location.hash.slice(1) !== "activate/"+this.invite[1]+"/"+this.invite[2])
+      return this.s.error.set("Reopen your latest activation link.");
     if (this.form.invalid)
       return this.s.error.set("Check your username and password.");
     this.s.run(async () => {
       const result = await this.s.api(this.invite ? "activate" : "login", {
         ...this.form.value,
+        username: this.invite?.[1] ?? this.form.value.username,
         code: this.invite?.[2],
       });
       await this.s.router.navigateByUrl("/" + result.role, {

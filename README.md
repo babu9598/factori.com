@@ -1,4 +1,4 @@
-# factori.com • People Operations v2.1.0
+# factori.com • People Operations v2.1.1
 
 ## Angular application
 

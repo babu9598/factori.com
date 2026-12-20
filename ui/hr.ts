@@ -603,7 +603,7 @@ export class HR {
         undefined,
         "Username · " +
           result.username +
-          "\nPrivate link valid once for 24 hours. A new link replaces the previous one.",
+          "\nOpen in a private window and create a new password (12+ characters). This single-use link expires in 24 hours. A new link replaces the previous one.",
         { link: result.link },
       );
     });
