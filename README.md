@@ -1,3 +1,14 @@
+# factori.com • Render + Atlas v1.0.1
+
+[Deploy to Render](https://render.com/deploy?repo=https://github.com/babu9598/factori.com)
+
+Independent HR workflow prototype. Use fictional records only. All signed-in users share one demo workspace. The hosted demo uses HTTP Basic authentication over Render HTTPS. Keep the demo login private.
+
+1. Review the free Singapore web service and enter the four environment variables in Render. ATLAS_HOST is the cluster hostname only, ending in .mongodb.net. ATLAS_USER and ATLAS_PASSWORD are the Atlas database username and raw password. Use a dedicated database account with readWrite on factori_hrms. DEMO_PASSWORD is a separate random password of at least 16 characters for username demo. Keep secrets out of Git.
+2. In the Render service, open Connect → Outbound. Add its outbound CIDR ranges to the Atlas project IP access list. These ranges are shared. Do not enable worldwide database access.
+3. Visit the service URL and sign in. The health endpoint checks process availability only. The authenticated GET /api/workspace reads the database. For a write test, save a sample task and check that it persists after refreshing. The first save creates the demo document in factori_hrms.workspaces. No SQLite records migrate automatically.
+4. Automatic deployments are off. Use manual deployment for future commits. The Render server expects RENDER_EXTERNAL_HOSTNAME and PORT from Render. Run npm ci and npm test locally with Node 24. The cloud tests use a mock collection.
+
 # factori.com • People Operations v1.0.0
 
 Independent interview prototype by Babu P, built with AI assistance. This is a fictional demo with no affiliation, endorsement or connection to company systems. Never enter real HR information.

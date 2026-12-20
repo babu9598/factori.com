@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: factori-hrms-babu9598
+    runtime: node
+    plan: free
+    region: singapore
+    buildCommand: npm ci --ignore-scripts && npm test
+    startCommand: npm start
+    healthCheckPath: /healthz
+    autoDeployTrigger: off
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: ATLAS_HOST
+        sync: false
+      - key: ATLAS_USER
+        sync: false
+      - key: ATLAS_PASSWORD
+        sync: false
+      - key: DEMO_PASSWORD
+        sync: false
