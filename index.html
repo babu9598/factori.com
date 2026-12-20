@@ -3,685 +3,55 @@
   <meta charset="utf-8" /><meta
     name="viewport"
     content="width=device-width,initial-scale=1"
-  /><!-- mode --><title>factori.com · People Operations v1.0.0</title>
-  <style>
-    * {
-      box-sizing: border-box;
-    }
-    body {
-      margin: 0;
-      background: #f6f7f9;
-      color: #182634;
-      font:
-        14px/1.55 Arial,
-        sans-serif;
-    }
-    header,
-    .row,
-    nav,
-    .person {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-    header {
-      background: white;
-      padding: 0 5%;
-      border-bottom: 1px solid #dee4ea;
-      gap: 5%;
-      height: 75px;
-    }
-    .brand {
-      font-size: 22px;
-      letter-spacing: -1px;
-      font-weight: 700;
-      display: flex;
-      align-items: center;
-      gap: 9px;
-    }
-    nav {
-      height: 100%;
-    }
-    button,
-    input,
-    textarea,
-    select {
-      font: inherit;
-      color: inherit;
-      padding: 10px 15px;
-      border-radius: 9px;
-      border: 1px solid #dce1e7;
-      background: white;
-    }
-    button {
-      cursor: pointer;
-      font-weight: 600;
-    }
-    button:hover {
-      filter: brightness(0.95);
-    }
-    nav button,
-    .link {
-      background: transparent;
-      border: 0;
-      color: #607083;
-    }
-    nav button {
-      height: 100%;
-      border-radius: 0;
-    }
-    nav .active {
-      color: #00795e;
-      border-bottom: 3px solid;
-    }
-    .end {
-      margin-left: auto;
-    }
-    .primary {
-      background: #067862;
-      color: white;
-      border-color: #067862;
-    }
-    .avatar {
-      display: grid;
-      place-items: center;
-      width: 38px;
-      height: 38px;
-      border-radius: 50%;
-      background: #d7f4e7;
-      color: #05624d;
-      font-size: 13px;
-      font-weight: bold;
-      flex: none;
-    }
-    main {
-      width: 90%;
-      max-width: 1260px;
-      margin: 35px auto;
-    }
-    h1,
-    h2,
-    h3,
-    p {
-      margin: 0;
-    }
-    h1 {
-      font-size: 31px;
-      letter-spacing: -1px;
-    }
-    h2 {
-      font-size: 18px;
-      letter-spacing: -0.4px;
-    }
-    p,
-    small {
-      color: #647285;
-    }
-    small {
-      font-size: 13px;
-    }
-    .panel,
-    dialog {
-      background: white;
-      border: 1px solid #e0e5ea;
-      border-radius: 16px;
-      box-shadow: 0 2px 5px #10223504;
-      padding: 24px;
-      margin-top: 23px;
-    }
-    .stats {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 10px;
-      margin-top: 22px;
-    }
-    .stat {
-      text-align: left;
-      border: 0;
-      background: #f6f8fa;
-      padding: 15px 18px;
-      position: relative;
-      color: #526172;
-    }
-    .stat b {
-      display: block;
-      color: #152738;
-      font-size: 30px;
-    }
-    .stat:after {
-      content: "";
-      display: block;
-      background: var(--tone);
-      height: 5px;
-      border-radius: 6px;
-      margin-top: 10px;
-    }
-    .picked {
-      outline: 2px solid var(--tone);
-    }
-    .dot {
-      display: inline-block;
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--tone);
-      margin-right: 7px;
-    }
-    .grid {
-      display: grid;
-      grid-template-columns: minmax(0, 2.7fr) minmax(270px, 1fr);
-      gap: 22px;
-    }
-    .list {
-      padding: 0;
-      overflow: hidden;
-    }
-    .pad {
-      padding: 20px 22px;
-    }
-    .scroll {
-      overflow: auto;
-    }
-    table {
-      border-collapse: collapse;
-      width: 100%;
-      white-space: nowrap;
-      text-align: left;
-    }
-    th,
-    td {
-      padding: 16px;
-      border-top: 1px solid #edf0f3;
-    }
-    th {
-      font-size: 12px;
-      background: #fafbfc;
-      color: #697689;
-      padding-block: 11px;
-    }
-    td:first-child,
-    th:first-child {
-      padding-left: 22px;
-    }
-    .pill {
-      display: inline-block;
-      padding: 5px 10px;
-      border-radius: 20px;
-      font-size: 12px;
-      font-weight: bold;
-      background: #edf1f6;
-      color: #566477;
-    }
-    .mini {
-      padding: 7px 11px;
-      color: #066957;
-      font-size: 13px;
-    }
-    .entry {
-      display: flex;
-      gap: 13px;
-      margin-top: 22px;
-      line-height: 1.45;
-    }
-    .entry i {
-      font-style: normal;
-      background: #e1f5ee;
-      color: #067862;
-      border-radius: 11px;
-      min-width: 34px;
-      height: 34px;
-      display: grid;
-      place-items: center;
-      font-size: 18px;
-    }
-    .foot {
-      margin: 22px 0;
-      color: #68798b;
-      font-size: 13px;
-    }
-    dialog {
-      width: min(510px, 94%);
-      margin: auto;
-      color: inherit;
-      max-height: 90vh;
-    }
-    dialog::backdrop {
-      background: #14223566;
-    }
-    label {
-      display: block;
-      margin: 14px 0;
-      font-weight: bold;
-    }
-    label > * {
-      display: block;
-      width: 100%;
-      margin-top: 6px;
-      font-weight: 400;
-    }
-    textarea {
-      height: 95px;
-    }
-    .note {
-      padding: 16px;
-      background: #f1f6f5;
-      border-radius: 12px;
-      margin: 16px 0;
-      white-space: pre-line;
-    }
-    .check {
-      display: flex;
-      gap: 10px;
-      align-items: center;
-      font-weight: 400;
-    }
-    .check input {
-      width: auto;
-      margin: 0;
-      accent-color: #007860;
-    }
-    progress {
-      accent-color: #008262;
-      width: 100%;
-    }
-    #search {
-      width: 180px;
-      padding: 7px 10px;
-    }
-    @media (max-width: 1030px) {
-      .grid {
-        grid-template-columns: 1fr;
-      }
-      header {
-        gap: 10px;
-      }
-    }
-    @media (max-width: 720px) {
-      header {
-        flex-wrap: wrap;
-        height: auto;
-        padding-top: 12px;
-      }
-      nav {
-        order: 3;
-        width: 100%;
-      }
-      nav button {
-        padding: 10px 5px;
-      }
-      .row {
-        flex-wrap: wrap;
-      }
-      .stats {
-        display: flex;
-        overflow: auto;
-        padding: 3px;
-      }
-      .stat {
-        min-width: 118px;
-        padding: 12px;
-      }
-      .panel:not(.list) {
-        padding: 16px;
-      }
-      main {
-        margin-top: 20px;
-      }
-      .end {
-        margin-left: 0;
-      }
-      header .end {
-        margin-left: auto;
-      }
-      h1 {
-        font-size: 25px;
-      }
-      .pad {
-        padding: 15px;
-      }
-      #search {
-        width: 100%;
-      }
-      td,
-      th {
-        padding: 12px;
-      }
-      table,
-      tbody,
-      tr,
-      td {
-        display: block;
-      }
-      thead {
-        display: none;
-      }
-      tr {
-        display: flex;
-        align-items: center;
-        flex-wrap: wrap;
-        padding: 14px;
-        gap: 10px;
-        border-top: 1px solid #eee;
-      }
-      td,
-      td:first-child {
-        border: 0;
-        padding: 0;
-      }
-      td:first-child {
-        width: 100%;
-      }
-      td:last-child {
-        margin-left: auto;
-      }
-    }
-    @media print {
-      body > *:not(dialog),
-      dialog button {
-        display: none;
-      }
-      dialog {
-        position: static;
-        width: 100%;
-        border: none;
-        max-height: none;
-      }
-      dialog .note {
-        background: white;
-      }
-    }
-    :root {
-      --forest: #102e2a;
-      --accent: #08765d;
-    }
-    body {
-      background: #f3f6f5;
-      color: #18332f;
-      font-family: Inter, system-ui, sans-serif;
-    }
-    header {
-      height: 68px;
-      padding: 0 3%;
-      gap: 15px;
-      position: sticky;
-      top: 0;
-      z-index: 2;
-    }
-    .brand {
-      letter-spacing: -1.4px;
-      font-size: 25px;
-    }
-    nav {
-      position: fixed;
-      top: 68px;
-      bottom: 0;
-      left: 0;
-      width: 225px;
-      height: auto;
-      background: var(--forest);
-      display: block;
-      padding: 15px;
-      overflow: auto;
-    }
-    nav button {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      width: 100%;
-      padding: 10px 13px;
-      border-radius: 8px;
-      text-align: left;
-      color: #d0e1db;
-      height: auto;
-      font-size: 13px;
-      font-weight: 500;
-    }
-    nav button:hover {
-      background: #24443e;
-    }
-    nav .active {
-      background: #c5f3d9;
-      color: #15392d;
-      border: 0;
-      font-weight: bold;
-    }
-    nav small {
-      display: block;
-      text-transform: uppercase;
-      letter-spacing: 1.7px;
-      font-weight: 600;
-      color: #98b8b0;
-      font-size: 10px;
-      margin: 18px 12px 7px;
-    }
-    nav svg {
-      width: 18px;
-      height: 18px;
-      flex: none;
-    }
-    main {
-      margin: 30px 3% 40px calc(225px + 3%);
-      width: auto;
-      max-width: 1500px;
-    }
-    .grid {
-      grid-template-columns: minmax(0, 2.4fr) minmax(255px, 1fr);
-    }
-    .metrics {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 16px;
-    }
-    .metrics button {
-      padding: 20px;
-      text-align: left;
-      font-weight: 500;
-    }
-    .metrics b {
-      display: block;
-      font-size: 32px;
-      letter-spacing: -1px;
-      margin: 6px 0;
-    }
-    .metrics button:first-child {
-      background: #076653;
-      color: white;
-    }
-    .metrics button:first-child small {
-      color: #cbf6e5;
-    }
-    .metrics span {
-      float: right;
-    }
-    .split {
-      display: grid;
-      grid-template-columns: 1.45fr 1fr;
-      gap: 18px;
-    }
-    .bar {
-      display: flex;
-      gap: 12px;
-      align-items: center;
-      margin-top: 18px;
-    }
-    .bar span {
-      width: 95px;
-      font-size: 13px;
-    }
-    .bar div {
-      height: 12px;
-      background: #edf2f1;
-      flex: 1;
-      border-radius: 4px;
-      overflow: hidden;
-    }
-    .bar i {
-      display: block;
-      height: 100%;
-      border-radius: 4px;
-    }
-    .bar b {
-      width: 36px;
-    }
-    .line {
-      padding: 13px 0;
-      border-bottom: 1px solid #e8eeeb;
-    }
-    .line:last-child {
-      border: 0;
-    }
-    .line .end {
-      margin-left: auto;
-    }
-    .tag {
-      color: #08705a;
-      background: #dff6ec;
-    }
-    .warn {
-      color: #975013;
-      background: #fff0da;
-    }
-    .panel {
-      border-color: #dfe7e4;
-    }
-    .wrap {
-      flex-wrap: wrap;
-    }
-    .muted {
-      color: #667972;
-      font-size: 12px;
-    }
-    .note {
-      overflow-wrap: anywhere;
-    }
-    td {
-      font-size: 13px;
-    }
-    h1 {
-      font-size: 29px;
-    }
-    .intro {
-      font-size: 11px;
-      letter-spacing: 1.5px;
-      text-transform: uppercase;
-      color: #00755d;
-      font-weight: bold;
-    }
-    button:disabled {
-      opacity: 0.5;
-      cursor: default;
-    }
-    details {
-      margin: 12px 0;
-    }
-    summary {
-      cursor: pointer;
-    }
-    dialog h2 {
-      max-width: 85%;
-      overflow-wrap: anywhere;
-    }
-    .person {
-      white-space: normal;
-      min-width: 160px;
-      overflow-wrap: anywhere;
-    }
-    dialog label {
-      overflow-wrap: anywhere;
-    }
-    @media (max-width: 1150px) {
-      .grid,
-      .split {
-        grid-template-columns: 1fr;
-      }
-      .metrics {
-        grid-template-columns: 1fr 1fr;
-      }
-    }
-    @media (max-width: 900px) {
-      header {
-        height: 62px;
-        padding: 0 12px;
-      }
-      nav {
-        display: flex;
-        position: sticky;
-        top: 62px;
-        width: 100%;
-        z-index: 1;
-        padding: 8px;
-        gap: 4px;
-      }
-      nav small {
-        display: none;
-      }
-      nav button {
-        width: auto;
-        flex: none;
-      }
-      main {
-        margin: 20px 4%;
-      }
-      .metrics {
-        gap: 10px;
-      }
-      .metrics button {
-        padding: 13px;
-        margin-top: 12px;
-      }
-      .brand {
-        font-size: 20px;
-      }
-      header .avatar {
-        display: none;
-      }
-      .pill {
-        font-size: 11px;
-      }
-      .row {
-        flex-wrap: wrap;
-      }
-    }
-    @media (max-width: 720px) {
-      td[data-label]:before {
-        content: attr(data-label) " ";
-        font-size: 11px;
-        color: #627872;
-      }
-      td {
-        white-space: normal;
-        overflow-wrap: anywhere;
-      }
-      .line .end {
-        margin-left: 0;
-      }
-      h1 {
-        font-size: 24px;
-      }
-      header {
-        gap: 4px;
-      }
-      .metrics b {
-        font-size: 25px;
-      }
-      .metrics small {
-        font-size: 11px;
-      }
-    }
-  </style>
-  <header>
-    <div class="brand">
-      <svg width="34" height="34" viewBox="0 0 34 34">
-        <rect width="34" height="34" rx="10" fill="#057960" />
-        <path d="M9 25V15h6v10zm10 0V10h6v15z" fill="white" />
-        <circle cx="12" cy="9" r="3" fill="#aff3b4" /></svg
-      >factori.com
-    </div>
-    <span class="end pill">Independent demo · v1.0.0</span
-    ><span class="avatar">BP</span>
-  </header>
-  <nav id="tabs"></nav>
-  <main id="app"></main>
+  /><!-- mode --><title>factori.com · People Operations v1.3.0</title>
+  <style>*{box-sizing:border-box}
+:root{--nav:224px;--ink:#112942;--muted:#64758a;--border:#dfe5ed;--blue:#1456c4;--paper:#f5f7fa;font:14px/1.5 "Segoe UI",system-ui,sans-serif;color:var(--ink);background:var(--paper);font-variant-numeric:tabular-nums}
+body{margin:0;padding-left:var(--nav)}
+button,input,select,textarea{font:inherit;color:inherit;background:white;border:1px solid #ced8e4;border-radius:7px;padding:8px 12px;max-width:100%}
+button{cursor:pointer;font-weight:600;font-size:13px;transition:background .12s}button:hover{background:#f0f5fc}button:disabled{opacity:.6}button:focus-visible,input:focus,select:focus,textarea:focus{outline:2px solid #77aeff;outline-offset:2px}
+.primary{background:var(--blue);color:white;border-color:var(--blue);box-shadow:0 1px 2px #12274516;padding:9px 15px}.primary:hover{background:#0b429f}
+.link,.mini{color:#1557bf;font-size:13px;border:none;background:none;padding:6px 8px}.mini{border:1px solid var(--border);white-space:nowrap}
+header,.row,.person,.entry,.brand,.searchbox,.actions,.head,.filters{display:flex;align-items:center;gap:12px}.wrap,.row,.filters{flex-wrap:wrap}.end{margin-left:auto}
+header{background:white;border-bottom:1px solid var(--border);height:64px;padding:0 3%;position:sticky;top:0;z-index:5;font-size:13px}
+.searchbox{background:#f7f9fc;border-color:var(--border);color:#63758a;font-weight:400;min-width:255px;font-size:13px;padding:7px 10px}.searchbox svg,.icon{height:17px;width:17px}kbd{margin-left:auto;font:11px system-ui;color:#62748b;border:1px solid var(--border);background:white;padding:1px 5px;border-radius:4px}
+#rail{background:#092440;color:#fff;position:fixed;inset:0 auto 0 0;width:var(--nav);display:flex;flex-direction:column;z-index:9}
+.brand{height:64px;padding-left:25px;font-size:25px;font-weight:780;letter-spacing:-1.2px;gap:0;border-bottom:1px solid #ffffff1f;flex:none}.brand svg{width:19px;height:19px;margin:3px 1px 0 2px}.brand em{font-size:17px;font-style:normal;padding-top:7px;letter-spacing:-.6px}.brand span{color:#fcca55}
+nav{padding:0 12px 14px;overflow:auto;scrollbar-width:thin;scrollbar-color:#355574 transparent;flex:1}nav small{display:block;color:#8ca8c4;text-transform:uppercase;letter-spacing:1.5px;font-size:10px;font-weight:650;margin:21px 13px 8px}
+nav button{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:9px 13px;color:#d6e2f1;background:none;border:none;font-weight:500;font-size:13.5px;margin:2px 0}nav button:hover{background:#183959}nav button.active{background:#174e99;color:white;font-weight:600;box-shadow:inset 3px 0 #ffca55}
+nav svg{width:17px;height:17px;flex:none}#rail footer{padding:13px 22px;font-size:12px;color:#aec5de;border-top:1px solid #ffffff1c}
+#toggle,#shade{display:none}
+main{width:94%;max-width:1580px;margin:26px auto 40px}
+h1,h2,h3,p{margin:0}h1{font-size:27px;letter-spacing:-.95px;font-weight:680;line-height:1.3}h2{font-size:16px;font-weight:650;letter-spacing:-.3px}p,small{color:var(--muted);font-size:13px}h1+p{margin-top:4px;max-width:800px}b{font-weight:620}
+.panel,dialog,.summary{border-radius:11px;border:1px solid var(--border);background:white;padding:21px;margin:20px 0 0;box-shadow:0 1px 2px #16284504;min-width:0}
+.panel>p{margin-top:8px}.summary{display:grid;grid-template-columns:repeat(4,1fr);padding:18px 0}.summary button{border:0;border-radius:0;font-size:13px;color:#51657c;font-weight:500;text-align:left;padding:0 22px;background:transparent;position:relative}.summary button+button{border-left:1px solid var(--border)}.summary button:hover{color:var(--blue)}.summary strong{color:var(--ink);display:block;font-size:30px;line-height:1.28;font-weight:650;margin:5px 0;letter-spacing:-.8px}.summary small{font-size:12px}.summary svg{float:right;color:#5e7796;width:18px;height:18px}.summary .late{color:#ac501a}
+.columns,.grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(310px,1fr);gap:18px;align-items:stretch}.grid{grid-template-columns:minmax(0,1fr) 268px;align-items:start}
+.head{justify-content:space-between;flex-wrap:wrap}.head>.link{margin:-6px 0}.head h2 small{margin-left:6px}.filters{gap:22px;border-bottom:1px solid var(--border);margin:10px 0 0}
+.filters button{background:none;border:none;border-radius:0;padding:10px 0;font-weight:500;font-size:13px;color:var(--muted);border-bottom:2px solid transparent}.filters button.selected{color:var(--blue);border-color:var(--blue);font-weight:640}.filters span{background:#eef2f8;padding:1px 6px;border-radius:5px;font-size:11px;margin-left:6px}.selected span{background:#e5efff}
+.line,.entry{border-bottom:1px solid #eaf0f5;padding:13px 0;overflow-wrap:anywhere}.line:last-child,.entry:last-child{border:0;padding-bottom:3px}.line>div:first-child{min-width:0}.line button+button{margin-left:6px}.entry{font-size:13px;align-items:flex-start}.entry i{color:#19765f;font-style:normal}
+.avatar{flex-shrink:0;border-radius:50%;width:35px;height:35px;display:grid;place-items:center;background:#e3edff;font-size:12px;font-weight:650;color:#244f91}
+.person{gap:10px;min-width:152px;overflow-wrap:anywhere}.person small{font-size:12px}.person b{font-size:13.5px}.person>div{min-width:0}
+.pipe{display:flex;gap:3px;height:12px;overflow:hidden;border-radius:4px;margin:18px 0 12px}.pipe div{min-width:0}.pipeRow{display:flex;align-items:center;gap:9px;width:100%;background:none;border:0;padding:6px 0;font-weight:450;text-align:left}.pipeRow strong{margin-left:auto;font-weight:620}.pipeRow small{min-width:38px;text-align:right;font-size:12px}
+.dot{display:inline-block;height:8px;width:8px;background:var(--tone);border-radius:50%;margin-right:5px}.empty{padding:28px 0;text-align:center}.empty p{margin-top:5px}
+.list{padding:0;overflow:hidden}.pad{padding:16px 20px}.scroll{overflow:auto}table{border-collapse:collapse;width:100%;font-size:13px;text-align:left}th,td{padding:13px 16px;border-top:1px solid #e7edf3;overflow-wrap:anywhere}th:first-child,td:first-child{padding-left:20px}th{padding-block:10px;white-space:nowrap;color:#58708b;background:#f7f9fc;font-size:12px;font-weight:600}tbody tr:hover{background:#f9fbff}td:last-child{text-align:right}th:last-child{text-align:right}.list tbody tr:first-child td{border-top-color:#e4ebf3}
+.pill{display:inline-block;font-size:12px;padding:4px 9px;font-weight:540;background:#edf2fa;color:#465a72;border:0;border-radius:6px;white-space:nowrap}.tag{color:#09664f;background:#e6f5ef}.warn{color:#96520f;background:#fff1d7}
+.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-top:16px}.stat{border:0;border-top:3px solid var(--tone);border-radius:4px;text-align:left;background:#f6f8fc;padding:12px;color:#53677e;font-weight:500}.stat b{display:block;color:var(--ink);font-size:23px}.stat:hover,.picked{background:#edf4ff}.picked{outline:1px solid var(--tone)}
+progress{display:block;accent-color:var(--blue);max-width:100%;height:8px}.foot{margin-top:18px;font-size:12px;color:var(--muted)}.foot button{color:var(--muted)}
+dialog{width:min(500px,93%);margin:auto;color:var(--ink);padding:24px;max-height:90vh}dialog::backdrop{background:#0d254b66}dialog h2{font-size:18px;overflow-wrap:anywhere;max-width:85%}label{display:block;font-size:13px;font-weight:600;margin:16px 0}label>*{display:block;width:100%;margin-top:6px;font-weight:400}textarea{height:96px}.check{display:flex;align-items:center;gap:12px;font-weight:450}.check input{width:auto;margin:0;accent-color:var(--blue)}.note{white-space:pre-line;overflow-wrap:anywhere;background:#f3f7fd;padding:16px;border-radius:7px;margin:17px 0}form>.primary{margin-top:10px}#results{max-height:50vh;overflow:auto}#results button{border:none;width:100%;text-align:left;padding:11px;display:flex;justify-content:space-between;gap:6px;overflow-wrap:anywhere}
+@media(min-height:880px){nav button{padding-block:10px}}
+@media(max-width:1210px){:root{--nav:202px}.grid{grid-template-columns:1fr}.columns{grid-template-columns:minmax(0,1.3fr) minmax(260px,1fr)}.summary button{padding:0 14px}.filters{gap:14px}.summary svg{display:none}}
+@media(max-width:1040px){body{padding-left:0}#toggle{display:inline-flex;padding:8px}#rail{display:none}body.open #rail{display:flex;width:225px}body.open #shade{display:block;background:#091b3c77;position:fixed;inset:0;z-index:8}.trail{display:none}}
+@media(max-width:800px){.columns{grid-template-columns:1fr;gap:0}.summary{grid-template-columns:1fr 1fr;padding:0;overflow:hidden}.summary button{padding:14px}.summary button:nth-child(3){border-left:0}.summary button:nth-child(n+3){border-top:1px solid var(--border)}.summary strong{font-size:24px}.searchbox{min-width:auto}.searchbox span,kbd,header b{display:none}.panel:not(.list){padding:16px}header{height:58px}.stats{gap:6px;display:flex;overflow:auto}.stat{min-width:96px}main{margin-top:18px;width:92%}h1{font-size:24px}.filters{gap:12px}.filters button{font-size:12px}.filters span{margin-left:3px}.foot{font-size:11px}select,input{min-width:0;padding:8px;font-size:13px}#directory{width:100%}.row{gap:8px}.panel{margin-top:14px}.pad{padding:14px}.person{min-width:130px}}
+@media(max-width:650px){table,tbody,td{display:block}thead{display:none}tr{border-top:1px solid var(--border);display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:14px}td,td:first-child{border:none;padding:0}td:first-child{width:100%}td:last-child{margin-left:auto}td[data-label]:not([data-label=""]):before{content:attr(data-label)' ';font-size:11px;color:var(--muted)}.head{gap:7px}.controls{width:100%}header .avatar{display:none}}
+@media print{body>*:not(dialog){display:none!important}body{padding:0}dialog{position:static;border:none;width:100%;max-height:none}dialog button{display:none}}
+.inboxRows{max-height:224px;overflow:auto;padding-right:4px}.directoryHead{margin:25px 0 12px}#records .list{margin-top:0}#records .scroll{max-height:510px}#records th{position:sticky;top:0;z-index:1}.head h2 small{font-weight:500}.wide{flex:1}
+@media(max-width:430px){.filters{gap:8px}.filters button{font-size:11.5px}.inboxRows{max-height:315px}.inboxRows .line>div:last-child{margin-left:0;width:100%;display:flex;align-items:center;justify-content:space-between}.searchbox{min-width:0}.trail{display:none}.summary button{padding:12px}.summary small{font-size:11px}.row input[type=date]{max-width:148px}}
+</style>
+<aside id="rail"><div class="brand">fact<svg viewBox="0 0 20 20" stroke="currentColor" fill="none"><circle cx="10" cy="10" r="9"/><ellipse cx="10" cy="10" rx="4.5" ry="9"/><path d="M1 10h18M3 5q7 3 14 0M3 15q7-3 14 0"/></svg>ri<em>.com</em><span>•</span></div><nav id="tabs" aria-label="HR pages"></nav><footer>Independent demo · v1.3.0</footer></aside>
+<div id="shade" onclick="document.body.classList.remove('open')"></div>
+<header><button id="toggle" aria-label="Toggle sidebar" onclick="document.body.classList.toggle('open')"><svg class="icon" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M3 5h18M3 12h18M3 19h18"/></svg></button>
+<span class="trail">People operations &nbsp; / &nbsp; <strong id="trail">Overview</strong></span>
+<button class="searchbox end" aria-label="Search workspace" onclick="lookup()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><span>Search people or pages</span><kbd>Ctrl K</kbd></button>
+<span class="avatar">BP</span></header><main id="app"></main>
   <dialog id="modal"></dialog>
   <script>
     const stages = ["Applied", "Screened", "Interview", "Offer", "Hired"],
@@ -757,7 +127,7 @@
       window.scrollTo(0, 0);
       page = n;
       filter = f;
-      q = "";
+      q = ""; directoryQuery="";
       render();
     }
     function face(p, i) {
@@ -1231,7 +601,59 @@
       "</tbody></table>" +
       (rows.length ? "" : "<p class=pad>No records for this selection.</p>") +
       "</section>";
-    function menu() {
+    let inbox=0, directoryQuery=''
+const pretty=(d,full=false)=>new Date(d+'T12:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:full?'numeric':undefined})
+const hrIcon=i=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+icons[i]+'"/></svg>'
+function lookup(){
+ show('Search workspace','<label><input type=search id=lookupInput autocomplete=off aria-label="Search people and pages" placeholder="Employee, candidate or page" oninput="results(this.value)"></label><div id=results></div>')
+ results('')
+ document.getElementById('lookupInput').focus()
+}
+function results(s){
+ const query=s.toLowerCase().trim()
+ const links=order.map(n=>[pages[n],'Page','go('+n+')'])
+ const people=data.people.map((p,i)=>[p.name,p.stage===4?'Employee':'Candidate',p.stage===4?'profile('+i+')':'openPerson('+i+')'])
+ document.getElementById('results').innerHTML=[...people,...links].filter(([t,k])=>(t+' '+k).toLowerCase().includes(query)).slice(0,60).map(([t,k,f])=>btn(esc(t)+'<small>'+k+'</small>','modal.close();'+f,'result')).join('')||'<p>No results</p>'
+}
+function reviewRequest(i,key){
+ const p=person(i),v=p.records[key]
+ show('Review request','<div class=note>'+esc(p.name)+' · '+esc(p.role)+'<br>'+esc(v)+' · '+pretty(key,true)+'</div>'+btn('Decline',"approve("+i+",'"+key+"',false)")+' '+btn('Approve',"approve("+i+",'"+key+"',true)",'primary'))
+}
+function directoryRows(){
+ const people=staff().filter(p=>p.start<=day&&(!p.exit||p.exit.last>=day)&&(team==='All teams'||p.team===team)&&[p.name,p.role,p.team,'FC'+(p.i+1001)].join(' ').toLowerCase().includes(directoryQuery.toLowerCase()))
+ return table(['Employee','Department','Today','Training','Open tasks',''],people.map(p=>[face(p,p.i),esc(p.team),p.records[day]?tag(p.records[day],p.records[day].includes('requested')):'<small>Unrecorded</small>',p.score===100?tag('Certified'):'In progress',p.work.filter(w=>!w.done).length,btn('View file','profile('+p.i+')')]))
+}
+function dashboard(list,byMonth){
+ let requests=[],joins=[],work=[]
+ for(const p of list){
+ for(const [d,v] of byMonth(p))if(v.endsWith('requested')&&/^\d{4}-\d\d-\d\d$/.test(d))requests.push([d,line(face(p,p.i),'<small>'+esc(v.split(' ')[0])+' · '+pretty(d)+'</small> '+btn('Review',"reviewRequest("+p.i+",'"+d+"')"))])
+ if(p.done.length<5)joins.push(line(face(p,p.i),'<small>'+p.done.length+' of 5 complete</small> '+btn('Checklist','openPerson('+p.i+')')))
+ p.work.forEach((w,j)=>{if(!w.done)work.push([w.due,line('<b>'+esc(w.title)+'</b><p>'+esc(p.name)+'</p>',tag(pretty(w.due),w.due<day)+' '+btn('Update','report('+p.i+','+j+')'))])})
+ }
+ const rate=list.filter(p=>p.score===100).length,late=work.filter(w=>w[0]<day).length
+ const sorted=arr=>arr.sort((a,b)=>a[0].localeCompare(b[0])).map(x=>x[1])
+ const buckets=[sorted(requests),joins,sorted(work)],links=[6,1,9]
+ const stats=[['Employees',list.length,list.filter(p=>p.records[day]==='Present').length+' present on '+pretty(day),10,1],['Onboarding',joins.length,'Incomplete checklists',1,0],['Certified',rate+' / '+list.length,'Role assessments',5,5],['Open tasks',work.length,late?late+' overdue':'None overdue',9,9]]
+ const summary='<div class=summary>'+stats.map(([label,v,note,n,k],idx)=>btn(hrIcon(k)+label+'<strong>'+v+'</strong><small class="'+(idx===3&&late?'late':'')+'">'+note+'</small>',idx===0?"document.getElementById('directory').focus()":idx===1||idx===3?'inbox='+(idx===1?1:2)+';render()':'go('+n+')','metric')).join('')+'</div>'
+ const section=(label,n,link)=>'<div class=head><h2>'+label+'</h2>'+btn(link+' →','go('+n+')','link')+'</div>'
+ const queue='<section class=panel>'+section('HR inbox',links[inbox],['Time & leave','Onboarding','All tasks'][inbox])+'<div class=filters>'+['Requests','Onboarding','Tasks'].map((s,i)=>btn(s+'<span>'+buckets[i].length+'</span>','inbox='+i+';render()',i===inbox?'selected':'')).join('')+'</div><div class=inboxRows>'+(buckets[inbox].join('')||'<div class=empty><b>'+['No requests to review','All checklists complete','No tasks outstanding'][inbox]+'</b><p>'+esc(team)+' · '+pretty(day,true)+'</p></div>')+'</div></section>'
+ const candidates=data.people.filter(p=>p.cv&&(team==='All teams'||(p.role==='HR Executive'?'People':'Engineering')===team)&&(p.stage!==4||p.start.startsWith(month)))
+ const counts=stages.map((_,i)=>candidates.filter(p=>p.stage===i).length)
+ const colors=['#174d9c','#367be1','#8eb9f7','#ecb349','#19917e']
+ const pipe='<section class=panel>'+section('Hiring pipeline',0,'Hiring')+'<p>Open candidates and '+new Date(month+'-01T12:00:00Z').toLocaleDateString('en-GB',{month:'short',year:'numeric'})+' hires</p><div class=pipe>'+counts.map((n,i)=>'<div style="flex:'+n+';background:'+colors[i]+'"></div>').join('')+'</div>'+stages.map((t,i)=>btn('<i class=dot style="--tone:'+colors[i]+'"></i>'+t+'<strong>'+counts[i]+'</strong><small>'+Math.round(100*counts[i]/Math.max(candidates.length,1))+'%</small>','go(0,'+i+')','pipeRow')).join('')+'</section>'
+ return summary+'<div class=columns>'+queue+pipe+'</div><div class="row head directoryHead"><h2>Employee directory <small> '+list.length+'</small></h2><input id=directory type=search placeholder="Search name, role or ID" aria-label="Search directory" value="'+esc(directoryQuery)+'" oninput="directoryQuery=this.value;document.getElementById(\'records\').innerHTML=directoryRows()"></div><div id=records>'+directoryRows()+'</div>'+panel('Follow-ups',line('Training incomplete · '+list.filter(p=>!p.course).length,btn('Training','go(4)'))+line('Reviews due · '+list.filter(p=>!p.reviews[month]).length,btn('Performance','go(8)')))
+}
+
+if(typeof document.addEventListener==="function") document.addEventListener('keydown',e=>{
+ if(e.key==="Escape")document.body.classList.remove('open')
+ if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'&&!modal.open&&app.innerHTML){e.preventDefault();lookup()}
+})
+function menu() {
+ if(document.body){
+ document.getElementById("trail").textContent=pages[page]
+ document.body.classList.remove('open')
+ }
+
       tabs.innerHTML = order
         .map(
           (i) =>
@@ -1380,121 +802,11 @@
         day +
         '" onchange="if(this.value){day=this.value;month=day.slice(0,7);render()}">';
       if (page === 3) {
-        title = "People overview";
-        sub = "Bengaluru · Sample workspace for the CEO and team managers";
-        control =
-          '<select aria-label="Team view" onchange="team=this.value;render()">' +
-          opts(["All teams", "Engineering", "People"], team) +
-          "</select>" +
-          checkDate;
-        let todos = list
-            .flatMap((p) =>
-              p.work
-                .filter((w) => !w.done)
-                .map((w) => ({ ...w, name: p.name })),
-            )
-            .sort((a, b) => a.due.localeCompare(b.due)),
-          pending = list.filter((p) =>
-            byMonth(p).some(([d, v]) => v.includes("requested")),
-          ),
-          rate = list.filter((p) => p.score === 100).length;
-        html =
-          "<div class=metrics>" +
-          [
-            ["Active employees", list.length, "As of " + day, 10],
-            [
-              "Onboarding",
-              list.filter((p) => p.done.length < 5).length,
-              "Open checklists",
-              1,
-            ],
-            ["Certified", rate + " / " + list.length, "Role assessments", 5],
-            [
-              "Open tasks",
-              todos.length,
-              todos.filter((w) => w.due < day).length + " overdue",
-              9,
-            ],
-          ]
-            .map(([t, v, l, n]) =>
-              btn(
-                "<span>↗</span>" +
-                  t +
-                  "<b>" +
-                  v +
-                  "</b><small>" +
-                  l +
-                  "</small>",
-                "go(" + n + ")",
-                "panel",
-              ),
-            )
-            .join("") +
-          "</div>";
-        let pipeline = data.people.filter(
-          (p) =>
-            team === "All teams" ||
-            (p.role === "HR Executive" ? "People" : "Engineering") === team,
-        );
-        let counts = stages.map(
-          (s, i) =>
-            pipeline.filter(
-              (p) => p.stage === i && (i !== 4 || p.start.startsWith(month)),
-            ).length,
-        );
-        html +=
-          "<div class=split>" +
-          panel(
-            "Hiring pipeline",
-            "<p>Open applications and hires starting in " +
-              month +
-              "</p>" +
-              stages
-                .map(
-                  (s, j) =>
-                    "<div class=bar><span>" +
-                    s +
-                    '</span><div><i style="background:' +
-                    ["#0a6755", "#269b7f", "#57bda2", "#efb34b", "#7587d5"][j] +
-                    ";width:" +
-                    (100 * counts[j]) / Math.max(1, ...counts) +
-                    '%"></i></div><b>' +
-                    counts[j] +
-                    "</b></div>",
-                )
-                .join(""),
-          ) +
-          panel(
-            "Needs attention",
-            line("Time requests · " + pending.length, btn("Review", "go(6)")) +
-              line(
-                "Training pending · " + list.filter((p) => !p.course).length,
-                btn("Training", "go(4)"),
-              ) +
-              line(
-                "Uncertified · " + (list.length - rate),
-                btn("Assess", "go(5)"),
-              ) +
-              line(
-                "Reviews due · " + list.filter((p) => !p.reviews[month]).length,
-                btn("Review", "go(8)"),
-              ),
-          ) +
-          "</div>";
-        html += panel(
-          "Upcoming & overdue work",
-          todos
-            .slice(0, 5)
-            .map((w) =>
-              line(
-                "<b>" + esc(w.title) + "</b><p>" + esc(w.name) + "</p>",
-                tag(w.due, w.due < day),
-              ),
-            )
-            .join("") || "<p>All caught up.</p>",
-        );
+title="HR overview"
+sub="Bengaluru · "+pretty(day,true)
+control='<select aria-label="Team view" onchange="team=this.value;directoryQuery=&quot;&quot;;render()">'+opts(['All teams','Engineering','People'],team)+'</select>'+checkDate+btn('＋ Add candidate','go(0);add()','primary')
+html=dashboard(list,byMonth)
       }
-
       if (page === 4 || page === 5) {
         sub =
           "One short lesson and a two-question assessment for each role. Both answers must be correct.";
@@ -1744,7 +1056,7 @@
           );
       }
       app.innerHTML =
-        '<div class="row wrap"><div style="flex:1;min-width:230px"><div class=intro>People operations</div><h1>' +
+        '<div class="row wrap"><div style="flex:1;min-width:230px"><h1>' +
         title +
         "</h1><p>" +
         sub +
@@ -1887,7 +1199,10 @@
       if (yes)
         p.records[d] =
           p.records[d] === "Leave requested" ? "Paid leave" : "Present";
+      else if(p.previous?.[d])p.records[d]=p.previous[d]
       else delete p.records[d];
+      if(p.previous)delete p.previous[d]
+      p.notices=[day+" · "+d+(yes?" request approved":" request declined"),...(p.notices||[])].slice(0,30)
       save(p.name + " · " + d + (yes ? " approved" : " declined"), 1);
     }
     const count = (p, s) =>

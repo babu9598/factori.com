@@ -1,6 +1,8 @@
-# factori.com • People Operations v1.2.0
+# factori.com • People Operations v1.3.0
 
 ## Dashboard update
+
+Version 1.3.0 brings a blue HR sidebar, a filterable work queue and an employee directory. Use Ctrl+K or ⌘K in HR to find people, candidates and pages. All four roles use compact page headings. Sign-in includes a password visibility control.
 
 Version 1.2.0 adds responsive sidebars, a hiring chart and department breakdown for the CEO, team workload and approval views for the manager, and a live India clock, weekly calendar and notification history for employees. Charts use the signed-in account’s scoped data. On phones, open the menu at the top left.
 

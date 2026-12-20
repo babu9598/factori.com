@@ -638,64 +638,6 @@
     #error {
       z-index: 6;
     }
-    .hero {
-      background: linear-gradient(106deg, #092950 0%, #0c407f 58%, #1764b9);
-      border-radius: 18px;
-      position: relative;
-      overflow: hidden;
-      color: #fff;
-      min-height: 164px;
-      padding: 29px 32px;
-      display: flex;
-      align-items: center;
-    }
-    .hero > div {
-      z-index: 1;
-      max-width: 66%;
-    }
-    .hero p {
-      color: #d4e7ff;
-      font-size: 14px;
-    }
-    .hero h1 {
-      font-size: clamp(26px, 2.4vw, 37px);
-      letter-spacing: -1.15px;
-      margin: 5px 0;
-      font-weight: 700;
-      overflow-wrap: anywhere;
-    }
-    .hero .kicker {
-      color: var(--gold);
-      font-size: 11px;
-      display: flex;
-      align-items: center;
-      gap: 9px;
-    }
-    .hero .kicker:before {
-      content: "";
-      width: 22px;
-      height: 2px;
-      background: var(--gold);
-    }
-    .land {
-      height: 100%;
-      position: absolute;
-      right: 0;
-      bottom: 0;
-      max-width: 51%;
-      pointer-events: none;
-    }
-    .hero button {
-      background: var(--gold);
-      border: none;
-      font-size: 13px;
-      padding: 9px 16px;
-      margin-top: 15px;
-      color: #102747;
-    }
-    .hero button:hover {
-      background: #ffda77;
-    }
     .cards,
     .split {
       gap: 18px;
@@ -965,9 +907,6 @@
       .split {
         grid-template-columns: 1fr 1fr;
       }
-      .hero > div {
-        max-width: 74%;
-      }
       .tools .crumb {
         display: none;
       }
@@ -1009,25 +948,6 @@
       }
     }
     @media (max-width: 610px) {
-      .hero {
-        padding: 22px 19px;
-        min-height: 160px;
-      }
-      .hero > div {
-        max-width: 100%;
-      }
-      .hero p {
-        max-width: 75%;
-        font-size: 13px;
-      }
-      .land {
-        opacity: 0.42;
-        height: auto;
-        max-width: 62%;
-      }
-      .hero h1 {
-        font-size: 25px;
-      }
       .tools .date,
       .tools .refresh-text {
         display: none;
@@ -1125,18 +1045,21 @@
       background: #e7eef9;
     }
     @media (max-width: 610px) {
-      .land {
-        max-width: 51%;
-        opacity: 0.3;
-      }
-      .hero p {
-        max-width: 88%;
-      }
-      .hero {
-        padding-bottom: 32px;
-      }
     }
-  </style>
+  body:not(.inside) header{display:none}
+body:not(.inside){background:#f4f6fa}
+.login{display:block;max-width:420px;margin:10vh auto 0;border-radius:13px;box-shadow:0 6px 22px #0d254710}
+.login form{padding:35px 36px}.signBrand{color:#092947;justify-content:flex-start;margin-bottom:30px}
+.login h1{font-size:26px;letter-spacing:-.7px;margin:0 0 4px}.login p{margin-bottom:24px;font-size:14px}
+.login label{font-size:13px}.login input{padding:11px 12px;border-radius:7px;border-color:#cdd7e4}
+.login .showPass{display:flex;align-items:center;gap:8px;font-weight:450;margin:12px 0}.showPass input{width:auto;margin:0;accent-color:var(--blue)}
+.login form button{padding:12px;margin:8px 0 16px;border-radius:7px}.login small{display:block;text-align:center;font-size:12px}
+.pageHeading{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 22px}
+.pageHeading h1{font-size:27px;font-weight:680;letter-spacing:-.95px;margin:0;color:#112942}.pageHeading p{margin-top:4px}
+.pageHeading button{background:#1456c4;color:white;border:0}.pageHeading button:hover{background:#1045a1}
+.inside header,#rail .brand{height:64px}.panel{border-radius:11px}#rail nav .on{background:#174e99;box-shadow:inset 3px 0 #ffca55}
+@media(max-width:580px){.login form{padding:24px}.login{margin:5vh auto 0}.pageHeading h1{font-size:23px}.pageHeading{margin-bottom:14px}}
+</style>
   <aside id="rail"></aside>
   <div id="shade" onclick="document.body.classList.remove('open')"></div>
   <header>
@@ -1145,7 +1068,7 @@
   </header>
   <div id="error" role="alert"></div>
   <main id="root">Loading workspace…</main>
-  <footer>Independent interview demo · Fictional data only · v1.2.0</footer>
+  <footer>Independent interview demo · Fictional data only · v1.3.0</footer>
   <dialog id="pop"></dialog>
   <script>
     let me,
@@ -1267,12 +1190,12 @@
       who.innerHTML = chip("People Operations");
       let a = location.hash.match(/^#activate\/(fc\d+)\/([a-f0-9]{64})$/);
       root.innerHTML =
-        '<div class=login><section><div class=kicker>People operations</div><div><h1>One team.<br>One workspace.</h1><p>Check your day, follow up on tasks and keep your team in sync.</p></div><svg viewBox="0 0 340 112" aria-hidden="true"><path d="M0 111V76Q52 4 125 52T260 38T340 16V112" fill="#1e5ba3"/><path d="M0 110Q70 42 148 85T290 63L340 45V112Z" fill="#488de6"/><circle cx="235" cy="23" r="19" fill="#fac74f"/><path d="M0 112Q80 91 158 104T340 88V112Z" fill="#a0ccff"/></svg><small>Bengaluru · India</small></section><form id=auth><h1 style="font-size:29px">' +
-        (a ? "Activate account" : "Welcome back") +
+        '<div class=login><form id=auth><div class="brand signBrand">'+logo+'</div><h1>' +
+        (a ? "Activate account" : "Sign in") +
         "</h1><p>" +
         (a
           ? "Set a password of at least 12 characters."
-          : "Sign in to your role dashboard.") +
+          : "Use your People Operations account.") +
         "</p>" +
         input(
           "Username",
@@ -1290,9 +1213,9 @@
           "maxlength=128 autocomplete=" +
             (a ? "new-password minlength=12" : "current-password"),
         ) +
-        "<button class=primary>" +
-        (a ? "Activate and sign in" : "Sign in →") +
-        "</button><small>Your account determines which records you can access.</small></form></div>";
+        ' <label class="showPass"><input type=checkbox onchange="this.form.elements.password.type=this.checked?&quot;text&quot;:&quot;password&quot;">Show password</label><button class=primary>' +
+        (a ? "Activate and sign in" : "Continue") +
+        "</button><small>For access, contact your HR administrator.</small></form></div>";
       document.querySelector("#auth").onsubmit = async (e) => {
         e.preventDefault();
         let b = e.target.querySelector("button");
@@ -1355,7 +1278,7 @@
         btn("Close", "pop.close()", "end") +
         "</div><div role=alert class=err></div><form>" +
         body +
-        (submit ? "<button class=primary>" + submit + "</button>" : "") +
+        (submit ? ' <button class=primary>' + submit + "</button>" : "") +
         "</form>";
       pop.querySelector("form").onsubmit = (e) => {
         e.preventDefault();
@@ -1395,8 +1318,6 @@
       '"/></svg>';
     const logo =
       'fact<svg viewBox="0 0 20 20" stroke="currentColor" fill="none"><circle cx="10" cy="10" r="9"/><ellipse cx="10" cy="10" rx="4.5" ry="9"/><path d="M1 10h18M3 5q7 3 14 0M3 15q7-3 14 0"/></svg>ri<em>.com</em><span>•</span>';
-    const art =
-      '<svg aria-hidden="true" class="land" viewBox="0 0 490 184"><defs><pattern id="glass" width="13" height="13" patternUnits="userSpaceOnUse"><rect width="8" height="6" fill="#95cbff" opacity=".58"/></pattern></defs><circle cx="361" cy="95" r="78" fill="#3574c5"/><circle cx="370" cy="94" r="61" fill="#ffcf5a"/><path fill="#86bafd" opacity=".55" d="M75 184v-47h30v-32h13v32h12V90h43v54h20V69h24v53h24V95h50v35h26V83h10v43h15V94h26v38h39V66h33v55h18V84h32v100Z"/><g fill="none" stroke="#acd5ff" stroke-width="1.8"><path d="M114 64h172v7H114zM155 64l15-30 15 30M118 64l52-30 100 30M164 71v84h12V71m-12 0 12 15-12 15 12 15-12 15M249 71v29m-9 8 9-8 9 8"/><path d="M90 38q6-5 12 0 6-6 12-3M212 24q6-4 11 1 6-5 11-2"/></g><path fill="#0d396d" d="M28 184v-24h54v-23l47-14v14l47-14v14l47-14v61M280 184V95l48-19v108M407 184V89h14V44h10v57h18v-36h11v119"/><path fill="#427fc6" d="M328 76l35 15v93h-35M60 184v-29h170v29M367 184v-63h101v63"/><path fill="url(#glass)" d="M287 100h34v76h-34zM70 162h149v21H70zM373 130h84v52h-84z"/><path fill="#08294e" d="M195 184v-53l75-22 77 22v53H195M351 184v-33l42-14v14l42-14v14l42-14v47"/><path fill="url(#glass)" d="M205 139h127v14H205M359 158h115v15H359"/><path d="M222 184v-22h39v22m15 0v-22h39v22" fill="#2764a9"/><path stroke="#ffda74" stroke-width="3" d="M198 131l72-22 77 22M421 51h10M449 72h11"/></svg>';
     const menus = {
       ceo: [
         ["Overview", "grid"],
@@ -1454,13 +1375,7 @@
         year: "numeric",
         timeZone: "UTC",
       });
-    const hero = (t, s, b = "") =>
-      "<div class=hero><div>" +
-      title(roleNames[me.role] + " dashboard", t, s) +
-      b +
-      "</div>" +
-      art +
-      "</div>";
+    const pageHeading = (t,s,b="")=>'<div class="pageHeading"><div><h1>'+esc(t)+'</h1>'+(me.role==="employee"?"<p>"+esc(s)+"</p>":"")+'</div>'+b+'</div>'
     const colors = ["#2266e8", "#f4b632", "#6c57cd", "#1cafa1"];
     function ring(labels, values, totalText) {
       const total = values.reduce((s, n) => s + n, 0);
@@ -1643,7 +1558,7 @@
           ) +
           "<small>Annual CTC divided by 12 for active employees. Excludes payroll adjustments.</small>",
       );
-      const intro = hero(
+      const intro = pageHeading(
         [
           "Company overview",
           "Workforce",
@@ -1786,7 +1701,7 @@
           (tasks.join("") || empty),
       );
       return (
-        hero(
+        pageHeading(
           ["Engineering overview", "My team", "Approvals", "Tasks & reports"][
             tab
           ],
@@ -1852,7 +1767,7 @@
             k.slice(0, 4) === d.slice(0, 4) &&
             ["Paid leave", "Leave requested"].includes(v),
         ).length;
-      let out = hero(
+      let out = pageHeading(
         tab ? menus.employee[tab][0] : "Welcome, " + p.name.split(" ")[0],
         p.id + " · " + p.role + " · " + p.team,
       );

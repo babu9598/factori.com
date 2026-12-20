@@ -19,7 +19,7 @@ const portal = read("portal.html");
 const hr = read("index.html")
   .replace("<!-- mode -->", '<meta name="storage" content="atlas">')
   .replaceAll("Local SQLite", "MongoDB Atlas")
-  .replaceAll("v1.0.0", "v1.2.0")
+  .replaceAll("v1.0.0", "v1.3.0")
   .replace(
     '<span class="avatar">BP</span>',
     '<b>HR Admin</b><button onclick="logoutHR()">Sign out</button>',
@@ -126,7 +126,7 @@ export function createApp(collection, accounts, domain, local = false) {
       u = null;
     }
     try {
-      if (url === "/healthz") return send(200, { up: true, version: "1.2.0" });
+      if (url === "/healthz") return send(200, { up: true, version: "1.3.0" });
       if (method === "GET" && url === "/") return html(portal);
       if (method === "GET" && url === "/hr") {
         if (u?.role === "hr") return html(hr);
