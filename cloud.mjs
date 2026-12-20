@@ -1,99 +1,323 @@
 import { createServer } from "node:http";
-import { timingSafeEqual, createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { MongoClient } from "mongodb";
-
-const html = readFileSync(new URL("index.html", import.meta.url), "utf8")
+import {
+  token,
+  digest,
+  hash,
+  verify,
+  must,
+  active,
+  fresh,
+  id,
+  view,
+  apply,
+} from "./access.mjs";
+const read = (f) => readFileSync(new URL(f, import.meta.url), "utf8");
+const portal = read("portal.html");
+const hr = read("index.html")
   .replace("<!-- mode -->", '<meta name="storage" content="atlas">')
   .replaceAll("Local SQLite", "MongoDB Atlas")
-  .replaceAll("v1.0.0", "v1.0.1")
+  .replaceAll("v1.0.0", "v1.1.0")
+  .replace(
+    '<span class="avatar">BP</span>',
+    '<b>HR Admin</b><button onclick="logoutHR()">Sign out</button>',
+  )
   .replace(
     'fetch("/api/workspace")',
     'fetch("/api/workspace").then(r=>{if(!r.ok)throw Error();return r})',
   )
   .replace(
     "Database unavailable. Restart server and reload.",
-    "Atlas unavailable. Check access settings and reload.",
-  );
-const digest = (s) => createHash("sha256").update(s).digest();
-export function createApp(collection, password, domain) {
-  if (!password || password.length < 16)
-    throw Error("Set DEMO_PASSWORD to at least 16 characters");
-  const expected = digest(
-    "Basic " + Buffer.from("demo:" + password).toString("base64"),
-  );
+    "Session expired or storage unavailable. Return to the login page.",
+  )
+  .replace(
+    "data.letters.unshift({",
+    'data.letters.unshift({ employeeId:"FC"+(1001+i),',
+  )
+  .replace(
+    "This removes all changes in this browser.",
+    "This resets the shared Atlas workspace for everyone and removes new hire accounts.",
+  )
+  .replace(
+    'p.account = p.done.includes(1) ? "Demo account ready" : "Pending";',
+    'if(p.account!=="Activated")p.account="Awaiting activation";',
+  )
+  .replace(
+    'let month = "2026-12",',
+    "let month = new Date(Date.now()+19800000).toISOString().slice(0,7),",
+  )
+  .replace(
+    'day = "2026-12-20",',
+    "day = new Date(Date.now()+19800000).toISOString().slice(0,10),",
+  )
+  .replace(
+    "shift(p.start, 29) +",
+    'shift(p.start, 29) + " · FC"+(1001+i)+"</p>"+btn("Create activation link","invite("+i+")")+"<p>" +',
+  )
+  .replace("</script>", read("hr-addon.js") + "</script>");
+const roles = ["ceo", "hr", "manager", "employee"];
+export function createApp(collection, accounts, domain, local = false) {
+  must(roles.every((r) => /^[a-f0-9]{64}:[a-f0-9]{64}$/.test(accounts[r])));
+  const sessions = new Map(),
+    attempts = new Map(),
+    origin = (local ? "http" : "https") + "://" + domain;
+  async function readRow() {
+    let row = await collection.findOne({ _id: "demo" });
+    return {
+      revision: row?.revision || 0,
+      data: (row && JSON.parse(row.payload)) || fresh(),
+      users: row?.users || {},
+    };
+  }
+  async function write(row) {
+    let payload = JSON.stringify(row.data);
+    must(payload.length < 1900000, "Storage limit", 413);
+    const result = await collection.updateOne(
+      { _id: "demo", revision: row.revision },
+      { $set: { payload, users: row.users }, $inc: { revision: 1 } },
+      { upsert: row.revision === 0 },
+    );
+    must(
+      result.matchedCount || result.upsertedCount,
+      "Data changed. Refresh before retrying.",
+      409,
+    );
+    row.revision++;
+  }
+  const cookieName = local ? "demo_sid" : "__Host-factori";
   return createServer(async (req, res) => {
+    const url = req.url,
+      method = req.method;
     res.setHeader("Cache-Control", "no-store");
     res.setHeader("X-Frame-Options", "DENY");
     res.setHeader("X-Content-Type-Options", "nosniff");
     res.setHeader("Referrer-Policy", "no-referrer");
-    function json(status, obj) {
+    res.setHeader(
+      "Content-Security-Policy",
+      "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+    );
+    function send(status, obj) {
       res.writeHead(status, { "Content-Type": "application/json" });
       res.end(JSON.stringify(obj));
     }
-    if (req.url === "/healthz") return json(200, { up: true });
-    if (!timingSafeEqual(digest(req.headers.authorization || ""), expected)) {
-      res.setHeader(
-        "WWW-Authenticate",
-        'Basic realm="HR interview demo", charset="UTF-8"',
-      );
-      return json(401, "Sign in required");
-    }
-    if (req.url === "/" && req.method === "GET") {
+    function html(body) {
       res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
-      return res.end(html);
+      res.end(body);
     }
-    if (req.url !== "/api/workspace") return json(404, "Unknown route");
+    const sid = (req.headers.cookie || "")
+      .split("; ")
+      .find((s) => s.startsWith(cookieName + "="))
+      ?.split("=")[1];
+    const cookie = (s, ttl) =>
+      res.setHeader(
+        "Set-Cookie",
+        cookieName +
+          "=" +
+          s +
+          "; Path=/; HttpOnly; SameSite=Lax; Max-Age=" +
+          ttl +
+          (local ? "" : "; Secure"),
+      );
+    let u = sessions.get(sid);
+    if (u?.until <= Date.now()) {
+      sessions.delete(sid);
+      u = null;
+    }
     try {
-      if (req.method === "GET") {
-        const row = await collection.findOne({ _id: "demo" });
-        return json(200, {
-          revision: row?.revision ?? 0,
-          data: row ? JSON.parse(row.payload) : null,
+      if (url === "/healthz") return send(200, { up: true, version: "1.1.0" });
+      if (method === "GET" && url === "/") return html(portal);
+      if (method === "GET" && url === "/hr") {
+        if (u?.role === "hr") return html(hr);
+        res.writeHead(302, { Location: "/" });
+        return res.end();
+      }
+      let v = {};
+      if (method !== "GET") {
+        must(
+          req.headers.origin === origin &&
+            req.headers["content-type"] === "application/json",
+        );
+        let raw = "";
+        req.setEncoding("utf8");
+        for await (let c of req) {
+          raw += c;
+          must(
+            raw.length <= (url === "/api/workspace" ? 2000000 : 4096),
+            "Too large",
+            413,
+          );
+        }
+        try {
+          v = JSON.parse(raw);
+        } catch {
+          must(false, "Invalid JSON", 400);
+        }
+        must(v && typeof v === "object", "Invalid request", 400);
+      }
+      if (method === "POST" && url === "/api/logout") {
+        sessions.delete(sid);
+        cookie("", 0);
+        return send(200, {});
+      }
+      if (method === "POST" && ["/api/login", "/api/activate"].includes(url)) {
+        const now = Date.now();
+        for (let [key, x] of attempts) if (x.until < now) attempts.delete(key);
+        for (let [key, x] of sessions) if (x.until < now) sessions.delete(key);
+        const ip =
+          (req.headers["x-forwarded-for"] || "").split(",").at(-1).trim() ||
+          req.socket.remoteAddress;
+        const counter = attempts.get(ip) || { n: 0, until: now + 60000 };
+        attempts.set(ip, counter);
+        must(
+          ++counter.n <= 20,
+          "Too many attempts. Try again in one minute.",
+          429,
+        );
+        const username = String(v.username || "")
+            .trim()
+            .toLowerCase(),
+          known = roles.includes(username);
+        must(
+          typeof v.password === "string" && v.password.length <= 128,
+          "Invalid credentials",
+          401,
+        );
+        const row = await readRow();
+        let a = /^fc\d{4,}$/.test(username) ? row.users[username] : null;
+        if (url === "/api/activate") {
+          must(
+            a?.invite &&
+              a.expires > now &&
+              typeof v.code === "string" &&
+              a.invite === digest(v.code) &&
+              active(row.data.people[a.i]),
+            "Link expired or invalid",
+            403,
+          );
+          must(v.password.length >= 12, "Use at least 12 characters", 400);
+          a.password = await hash(v.password);
+          delete a.invite;
+          delete a.expires;
+          row.data.people[a.i].account = "Activated";
+          await write(row);
+        } else {
+          const correct = await verify(
+            v.password,
+            (known ? accounts[username] : a?.password) || accounts.employee,
+          );
+          must(
+            correct && (known || a?.password),
+            "Incorrect username or password",
+            401,
+          );
+        }
+        const role = known ? username : "employee",
+          i = known ? 13 : a.i;
+        if (role === "employee")
+          must(
+            active(row.data.people[i]) &&
+              (!known || row.data.people[i].name === "Leela Das"),
+            "Employee unavailable",
+            403,
+          );
+        sessions.delete(sid);
+        const s = token();
+        sessions.set(s, {
+          username,
+          role,
+          i,
+          identity: a?.password,
+          until: now + 8 * 3600000,
+        });
+        cookie(s, 28800);
+        return send(200, { role });
+      }
+      must(u, "Please sign in", 401);
+      if (url === "/api/workspace") must(u.role === "hr");
+      if (u.role === "hr" && url === "/api/me")
+        return send(200, { role: "hr" });
+      const row = await readRow();
+      if (u.role === "employee")
+        must(
+          u.username === "employee"
+            ? row.data.people[13]?.name === "Leela Das"
+            : row.users[u.username]?.password === u.identity &&
+                row.users[u.username]?.i === u.i,
+          "Account unavailable",
+          401,
+        );
+      if (url === "/api/workspace" && method === "GET")
+        return send(200, { revision: row.revision, data: row.data });
+      if (url === "/api/workspace" && method === "PUT") {
+        must(v.revision === row.revision, "Refresh HR workspace", 409);
+        const d = v.data;
+        must(
+          ["people", "log", "letters", "events"].every((k) =>
+            Array.isArray(d?.[k]),
+          ) &&
+            d.inputs &&
+            d.register,
+          "Invalid workspace",
+          400,
+        );
+        for (const [k, a] of Object.entries(row.users)) {
+          if (
+            !active(d.people[a.i]) ||
+            d.people[a.i].name !== row.data.people[a.i]?.name
+          )
+            delete row.users[k];
+        }
+        d.people.forEach((p, i) => {
+          if (active(p) && !active(row.data.people[i]) && i !== 13) {
+            row.users[id(i).toLowerCase()] = { i };
+            p.account = "Awaiting activation";
+          }
+        });
+        row.data = d;
+        await write(row);
+        return send(200, { revision: row.revision });
+      }
+      if (url === "/api/invite" && method === "POST") {
+        must(
+          u.role === "hr" &&
+            Number.isInteger(v.i) &&
+            active(row.data.people[v.i]) &&
+            v.i !== 13,
+        );
+        must(row.revision === v.revision, "Reload HR before inviting", 409);
+        const username = id(v.i).toLowerCase(),
+          code = token();
+        must(!row.users[username]?.password, "Already activated", 409);
+        row.users[username] = {
+          i: v.i,
+          invite: digest(code),
+          expires: Date.now() + 86400000,
+        };
+        await write(row);
+        return send(200, {
+          revision: row.revision,
+          link: origin + "/#activate/" + username + "/" + code,
         });
       }
-      if (
-        req.method !== "PUT" ||
-        !domain ||
-        req.headers.origin !== "https://" + domain ||
-        req.headers["content-type"] !== "application/json"
-      )
-        return json(403, "Invalid origin or content type");
-      let raw = "";
-      req.setEncoding("utf8");
-      for await (const chunk of req) {
-        raw += chunk;
-        if (raw.length > 2000000) return json(413, "Snapshot too large");
-      }
-      let value;
-      try {
-        value = JSON.parse(raw);
-      } catch {
-        return json(400, "Invalid JSON");
-      }
-      const { revision, data } = value || {};
-      if (
-        !Number.isSafeInteger(revision) ||
-        revision < 0 ||
-        !["people", "events", "log", "letters"].every((k) =>
-          Array.isArray(data?.[k]),
-        ) ||
-        !data.inputs ||
-        !data.register
-      )
-        return json(400, "Invalid workspace");
-      const result = await collection.updateOne(
-        { _id: "demo", revision },
-        { $set: { payload: JSON.stringify(data) }, $inc: { revision: 1 } },
-        { upsert: revision === 0 },
+      if (url === "/api/action" && method === "POST") {
+        must(["manager", "employee"].includes(u.role));
+        must(
+          v.revision === row.revision,
+          "Records changed. Refresh and retry.",
+          409,
+        );
+        apply(row.data, u, v);
+        await write(row);
+      } else must(url === "/api/me" && method === "GET", "Not found", 404);
+      return send(200, { ...view(row.data, u), revision: row.revision });
+    } catch (e) {
+      if (e.code === 11000) return send(409, "Refresh and retry");
+      return send(
+        e.status || 503,
+        e.status ? e.message : "Database unavailable. Retry shortly.",
       );
-      if (!result.matchedCount && !result.upsertedCount)
-        return json(409, "Stale workspace");
-      return json(200, { revision: revision + 1 });
-    } catch (err) {
-      if (err.code === 11000) return json(409, "Stale workspace");
-      return json(503, "Database unavailable");
     }
   });
 }
@@ -105,7 +329,7 @@ if (
     ATLAS_USER: user,
     ATLAS_PASSWORD: pass,
     ATLAS_HOST: host,
-    DEMO_PASSWORD,
+    ROLE_HASHES,
     RENDER_EXTERNAL_HOSTNAME,
     PORT,
   } = process.env;
@@ -115,7 +339,7 @@ if (
     pass === "<db_password>" ||
     !/^[-a-z0-9.]+\.mongodb\.net$/i.test(host) ||
     !RENDER_EXTERNAL_HOSTNAME ||
-    pass === DEMO_PASSWORD
+    !ROLE_HASHES
   )
     throw Error("Check Atlas and Render environment settings");
   const client = new MongoClient("mongodb+srv://" + host + "/", {
@@ -126,7 +350,7 @@ if (
   });
   const server = createApp(
     client.db("factori_hrms").collection("workspaces"),
-    DEMO_PASSWORD,
+    JSON.parse(ROLE_HASHES),
     RENDER_EXTERNAL_HOSTNAME,
   );
   server.listen(Number(PORT || 10000), "0.0.0.0", () =>
@@ -139,13 +363,23 @@ if (
       await records.updateOne(
         { _id: "demo" },
         { $setOnInsert: { revision: 0, payload: "null" } },
-        { upsert: true }
+        { upsert: true },
       );
-      const check = await records.findOne({ _id: "demo" }, { projection: { revision: 1 } });
+      const check = await records.findOne(
+        { _id: "demo" },
+        { projection: { revision: 1 } },
+      );
       if (!Number.isSafeInteger(check?.revision)) throw Error();
       console.log("Atlas workspace read and upsert verified");
     } catch (err) {
-      console.warn("Atlas check pending", err.code === 8000 ? "authentication" : err.code === 13 ? "permissions" : "connection or storage");
+      console.warn(
+        "Atlas check pending",
+        err.code === 8000
+          ? "authentication"
+          : err.code === 13
+            ? "permissions"
+            : "connection or storage",
+      );
       setTimeout(checkStorage, 60000).unref();
     }
   }

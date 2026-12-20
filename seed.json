@@ -1,0 +1,413 @@
+{
+  "data": {
+    "people": [
+      {
+        "name": "Aanya Rao",
+        "role": "Full Stack Developer",
+        "cv": "Built React apps with Node.js, SQL and Git.",
+        "stage": 0,
+        "done": [],
+        "date": "2026-12-22T11:00",
+        "start": "2027-01-04",
+        "pay": 600000
+      },
+      {
+        "name": "Arjun Nair",
+        "role": "Angular Developer",
+        "cv": "Angular and TypeScript developer using RxJS.",
+        "stage": 1,
+        "done": [],
+        "date": "2026-12-22T11:00",
+        "start": "2027-01-04",
+        "pay": 600000
+      },
+      {
+        "name": "Diya Shah",
+        "role": "HR Executive",
+        "cv": "Recruitment, Excel and onboarding experience.",
+        "stage": 2,
+        "done": [],
+        "date": "2026-12-22T11:00",
+        "start": "2027-01-04",
+        "pay": 600000
+      },
+      {
+        "name": "Kabir Das",
+        "role": "Full Stack Developer",
+        "cv": "Built React apps with Node.js, SQL and Git.",
+        "stage": 3,
+        "done": [],
+        "date": "2026-12-22T11:00",
+        "start": "2027-01-04",
+        "pay": 600000
+      },
+      {
+        "name": "Meera Iyer",
+        "role": "Angular Developer",
+        "cv": "Angular and TypeScript developer using RxJS.",
+        "stage": 4,
+        "done": [
+          0,
+          1
+        ],
+        "date": "2026-12-22T11:00",
+        "start": "2026-12-15",
+        "pay": 600000,
+        "team": "Engineering",
+        "course": false,
+        "records": {},
+        "reviews": {},
+        "work": [],
+        "doc": "DOC-104",
+        "account": "Demo account ready"
+      },
+      {
+        "name": "Nikhil Roy",
+        "role": "HR Executive",
+        "cv": "Recruitment, Excel and onboarding experience.",
+        "stage": 0,
+        "done": [],
+        "date": "2026-12-22T11:00",
+        "start": "2027-01-04",
+        "pay": 600000
+      },
+      {
+        "name": "Sara Khan",
+        "role": "Full Stack Developer",
+        "cv": "Built React apps with Node.js, SQL and Git.",
+        "stage": 0,
+        "done": [],
+        "date": "2026-12-22T11:00",
+        "start": "2027-01-04",
+        "pay": 600000
+      },
+      {
+        "name": "Dev Patel",
+        "role": "Angular Developer",
+        "cv": "Angular and TypeScript developer using RxJS.",
+        "stage": 1,
+        "done": [],
+        "date": "2026-12-22T11:00",
+        "start": "2027-01-04",
+        "pay": 600000
+      },
+      {
+        "name": "Riya Sen",
+        "role": "HR Executive",
+        "cv": "Recruitment, Excel and onboarding experience.",
+        "stage": 2,
+        "done": [],
+        "date": "2026-12-22T11:00",
+        "start": "2027-01-04",
+        "pay": 600000
+      },
+      {
+        "name": "Vikram Kumar",
+        "role": "Full Stack Developer",
+        "cv": "Built React apps with Node.js, SQL and Git.",
+        "stage": 0,
+        "done": [],
+        "date": "2026-12-22T11:00",
+        "start": "2027-01-04",
+        "pay": 600000
+      },
+      {
+        "name": "Priya Menon",
+        "role": "Angular Developer",
+        "cv": "Angular and TypeScript developer using RxJS.",
+        "stage": 1,
+        "done": [],
+        "date": "2026-12-22T11:00",
+        "start": "2027-01-04",
+        "pay": 600000
+      },
+      {
+        "name": "Kiran Raj",
+        "role": "HR Executive",
+        "cv": "Recruitment, Excel and onboarding experience.",
+        "stage": 0,
+        "done": [],
+        "date": "2026-12-22T11:00",
+        "start": "2027-01-04",
+        "pay": 600000
+      },
+      {
+        "name": "Ravi Mohan",
+        "role": "Full Stack Developer",
+        "stage": 4,
+        "done": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "cv": "",
+        "start": "2025-04-01",
+        "pay": 480000,
+        "team": "Engineering",
+        "course": "2026-11-01",
+        "records": {
+          "2026-12-18": "Present"
+        },
+        "reviews": {},
+        "work": [
+          {
+            "title": "Release review",
+            "due": "2026-12-18",
+            "done": true,
+            "reports": []
+          }
+        ],
+        "doc": "DOC-104",
+        "account": "Demo account ready",
+        "score": 100
+      },
+      {
+        "name": "Leela Das",
+        "role": "Angular Developer",
+        "stage": 4,
+        "done": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "cv": "",
+        "start": "2025-04-01",
+        "pay": 540000,
+        "team": "Engineering",
+        "course": "2026-11-01",
+        "records": {
+          "2026-12-18": "Present"
+        },
+        "reviews": {},
+        "work": [
+          {
+            "title": "Test the leave form",
+            "due": "2026-12-19",
+            "done": false,
+            "reports": []
+          }
+        ],
+        "doc": "DOC-104",
+        "account": "Demo account ready"
+      },
+      {
+        "name": "Maya Patel",
+        "role": "HR Executive",
+        "stage": 4,
+        "done": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "cv": "",
+        "start": "2025-04-01",
+        "pay": 600000,
+        "team": "People",
+        "course": "2026-11-01",
+        "records": {
+          "2026-12-18": "Leave requested"
+        },
+        "reviews": {},
+        "work": [
+          {
+            "title": "Review induction plan",
+            "due": "2026-12-20",
+            "done": false,
+            "reports": []
+          }
+        ],
+        "doc": "DOC-104",
+        "account": "Demo account ready",
+        "score": 100
+      },
+      {
+        "name": "Nina Raj",
+        "role": "Full Stack Developer",
+        "stage": 4,
+        "done": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "cv": "",
+        "start": "2025-04-01",
+        "pay": 660000,
+        "team": "Engineering",
+        "course": "2026-11-01",
+        "records": {
+          "2026-12-18": "Correction requested"
+        },
+        "reviews": {},
+        "work": [
+          {
+            "title": "Update API guide",
+            "due": "2026-12-21",
+            "done": false,
+            "reports": []
+          }
+        ],
+        "doc": "DOC-104",
+        "account": "Demo account ready",
+        "score": 100
+      },
+      {
+        "name": "Naveen Rao",
+        "role": "Angular Developer",
+        "stage": 4,
+        "done": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "cv": "",
+        "start": "2025-04-01",
+        "pay": 720000,
+        "team": "Engineering",
+        "course": "2026-11-01",
+        "records": {
+          "2026-12-18": "Present"
+        },
+        "reviews": {},
+        "work": [
+          {
+            "title": "Check mobile layout",
+            "due": "2026-12-22",
+            "done": false,
+            "reports": []
+          }
+        ],
+        "doc": "DOC-104",
+        "account": "Demo account ready",
+        "score": 100
+      },
+      {
+        "name": "Kavya Nair",
+        "role": "HR Executive",
+        "stage": 4,
+        "done": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "cv": "",
+        "start": "2025-04-01",
+        "pay": 780000,
+        "team": "People",
+        "course": "2026-11-01",
+        "records": {
+          "2026-12-18": "Present"
+        },
+        "reviews": {},
+        "work": [
+          {
+            "title": "Prepare payroll inputs",
+            "due": "2026-12-23",
+            "done": false,
+            "reports": []
+          }
+        ],
+        "doc": "DOC-104",
+        "account": "Demo account ready",
+        "score": 100
+      },
+      {
+        "name": "Ishaan Dev",
+        "role": "Full Stack Developer",
+        "stage": 4,
+        "done": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "cv": "",
+        "start": "2025-04-01",
+        "pay": 840000,
+        "team": "Engineering",
+        "course": "2026-11-01",
+        "records": {
+          "2026-12-18": "Present"
+        },
+        "reviews": {},
+        "work": [
+          {
+            "title": "Deploy staging build",
+            "due": "2026-12-24",
+            "done": false,
+            "reports": []
+          }
+        ],
+        "doc": "DOC-104",
+        "account": "Demo account ready",
+        "score": 100
+      }
+    ],
+    "log": [
+      "Created 5 onboarding tasks for Meera Iyer",
+      "Generated an offer for Kabir Das",
+      "Booked a demo interview for Diya Shah",
+      "Checked 4 skills for Arjun Nair"
+    ],
+    "register": {},
+    "letters": [],
+    "events": [],
+    "inputs": {}
+  },
+  "lessons": {
+    "Full Stack Developer": [
+      "API reliability",
+      "Validate incoming data on the server. Use an idempotency key to avoid duplicate writes on retries.",
+      [
+        "Where should API input be validated?",
+        "Server",
+        "Only in the browser"
+      ],
+      [
+        "What prevents duplicate retry writes?",
+        "A new colour scheme",
+        "An idempotency key"
+      ]
+    ],
+    "Angular Developer": [
+      "Angular templates",
+      "Use the async pipe to display observable values. Use a stable ID to track list items across reordering.",
+      [
+        "Which pipe consumes an observable?",
+        "Date",
+        "Async"
+      ],
+      [
+        "What should identify reordered items?",
+        "Stable ID",
+        "Changing index"
+      ]
+    ],
+    "HR Executive": [
+      "Employee records",
+      "Restrict employee files to authorised roles. Verify document details before marking them complete.",
+      [
+        "Who should see employee files?",
+        "Authorised staff",
+        "All visitors"
+      ],
+      [
+        "When should you mark documents complete?",
+        "On upload",
+        "After verification"
+      ]
+    ]
+  }
+}

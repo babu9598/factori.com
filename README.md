@@ -1,17 +1,25 @@
-# factori.com • Render + Atlas v1.0.1
+# factori.com • People Operations v1.1.0
 
-[Deploy to Render](https://render.com/deploy?repo=https://github.com/babu9598/factori.com)
+Independent interview demo. Use fictional data only. The hosted Node.js application shares an Atlas workspace across four roles. The legacy offline HTML and SQLite previews are single-user HR demos only.
 
-Independent HR workflow prototype. Use fictional records only. All signed-in users share one demo workspace. The hosted demo uses HTTP Basic authentication over Render HTTPS. Keep the demo login private.
+| Username | Permissions |
+| --- | --- |
+| ceo | Read-only headcount, monthly CTC estimates, pipeline, certifications and automation |
+| hr | Full people operations, onboarding, letters, leave and payroll inputs |
+| manager | Engineering team attendance, approvals and task assignment |
+| employee | Leela Das, personal attendance, reports, training, reviews, estimated pay and letters |
 
-1. Review the free Singapore web service and enter the four environment variables in Render. ATLAS_HOST is the cluster hostname only, ending in .mongodb.net. ATLAS_USER and ATLAS_PASSWORD are the Atlas database username and raw password. Use a dedicated database account with readWrite on factori_hrms. DEMO_PASSWORD is a separate random password of at least 16 characters for username demo. Keep secrets out of Git.
-2. In the Render service, open Connect → Outbound. Add its outbound CIDR ranges to the Atlas project IP access list. These ranges are shared. Do not enable worldwide database access.
-3. Visit the service URL and sign in. The health endpoint checks process availability only. The authenticated GET /api/workspace reads the database. For a write test, save a sample task and check that it persists after refreshing. The first save creates the demo document in factori_hrms.workspaces. No SQLite records migrate automatically.
-4. Automatic deployments are off. Use manual deployment for future commits. The Render server expects RENDER_EXTERNAL_HOSTNAME and PORT from Render. Run npm ci and npm test locally with Node 24. The cloud tests use a mock collection.
+## Walkthrough
 
-# factori.com • People Operations v1.0.0
+Sign in as manager, assign a task to Leela Das and sign out. As employee, punch in, update the task and request a day of leave. Approve the request as manager. Refresh to see changes made elsewhere. Use separate browser profiles for simultaneous logins. HR can generate a one-time activation link from the onboarding checklist. The link lasts 24 hours. Deliver it privately. A new joiner can access work actions from the joining date. The CEO only sees aggregated records.
 
-Independent interview prototype by Babu P, built with AI assistance. This is a fictional demo with no affiliation, endorsement or connection to company systems. Never enter real HR information.
+## Hosting
+
+Use Node 24, npm ci, npm test and npm start. Configure ATLAS_HOST, ATLAS_USER and ATLAS_PASSWORD on Render for the factori_hrms database. Set ROLE_HASHES to a JSON object keyed by the four usernames with salted scrypt verifiers generated using hash() in access.mjs. Keep all credentials out of version control. The old shared login is disabled. Render supplies PORT and RENDER_EXTERNAL_HOSTNAME. The web service uses Render environment settings directly. render.yaml is a setup template for new services. Allow only the required outbound networks in Atlas. Automatic deploys are disabled. The health check reports process availability. Startup logs separately confirm the Atlas read and upsert.
+
+This prototype uses a single workspace document with revision checks. Sessions expire after eight hours or on server restart. Activated accounts use the same employee scope as the demo employee. New letters carry employee IDs. Legacy name-only drafts remain HR-only. Payroll and leave rules are illustrative. HR reset affects all users. No real payments, account emails or statutory filings. Production use requires individual manager mappings, robust access auditing, identity recovery and reviewed HR rules.
+
+## Legacy single-user preview
 
 ## Run it
 
@@ -33,5 +41,5 @@ For the local API version, use Node.js 24 and run `node server.mjs` from this fo
 
 - Keyword matching uses fixed role criteria. A human reviews evidence and controls every hiring transition. No AI inference, outbound delivery, calendar booking, document authentication or real account provisioning takes place.
 - Attendance is manual. Estimated payroll uses annual CTC divided by 12, prorated for eligible calendar days. Missing days are flagged and assumed paid. Pending requests need review. No statutory calculations, filing, payment, signed letters or external integrations.
-- One short lesson and two questions per sample role. Certificates are samples. Team views are filters, not access controls. The optional server is loopback-only for a trusted single operator. No authentication, production database schema, encryption, background scheduler or multi-user permissions.
+- One short lesson and two questions per sample role. Certificates are samples. In this offline preview, team views are filters. The optional server is loopback-only for a trusted single operator. No authentication, production database schema, encryption, background scheduler or multi-user permissions.
 - Before production use, add real identity and permissions, auditable approvals, secure file storage, validated payroll rules, integration retries, monitoring and HR/legal review.

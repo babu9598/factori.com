@@ -1,68 +1,158 @@
 import assert from "node:assert/strict";
 import { once } from "node:events";
-import { randomUUID } from "node:crypto";
+import { hash, token, today } from "./access.mjs";
 import { createApp } from "./cloud.mjs";
 let row = null;
 const db = {
   async findOne() {
-    return row;
+    return structuredClone(row);
   },
   async updateOne(filter, op, opts) {
     if (row?.revision !== filter.revision && row) {
       if (opts.upsert) throw Object.assign(Error(), { code: 11000 });
       return { matchedCount: 0 };
     }
-    row = {
-      payload: op.$set.payload,
+    row = structuredClone({
+      ...op.$set,
       revision: filter.revision + op.$inc.revision,
-    };
+    });
     return { matchedCount: 1 };
   },
 };
-const secret = randomUUID(),
-  server = createApp(db, secret, "example.test");
+const passwords = {},
+  keys = {};
+for (const r of ["ceo", "hr", "manager", "employee"])
+  keys[r] = await hash((passwords[r] = token()));
+const server = createApp(db, keys, "example.test");
 server.listen(0, "127.0.0.1");
 await once(server, "listening");
 try {
-  const base = "http://127.0.0.1:" + server.address().port,
-    url = base + "/api/workspace";
-  const headers = {
-    authorization: "Basic " + Buffer.from("demo:" + secret).toString("base64"),
-    origin: "https://example.test",
-    "content-type": "application/json",
-  };
-  const put = (revision, origin = headers.origin) =>
-    fetch(url, {
-      method: "PUT",
-      headers: { ...headers, origin },
-      body: JSON.stringify({
-        revision,
-        data: {
-          people: [],
-          log: [],
-          letters: [],
-          events: [],
-          inputs: {},
-          register: {},
-        },
-      }),
+  const base = "http://127.0.0.1:" + server.address().port;
+  const request = async (
+    path,
+    cookie = "",
+    data,
+    status = 200,
+    origin = "https://example.test",
+  ) => {
+    let r = await fetch(base + path, {
+      method: data ? (path === "/api/workspace" ? "PUT" : "POST") : "GET",
+      headers: { cookie, origin, "Content-Type": "application/json" },
+      body: data ? JSON.stringify(data) : undefined,
+      redirect: "manual",
     });
-  assert.equal((await fetch(url)).status, 401);
-  assert.equal((await fetch(base)).status, 401);
-  assert.equal((await fetch(base + "/healthz")).status, 200);
-  const html = await (await fetch(base, { headers })).text();
-  assert.ok(html.includes('content="atlas"') && !html.includes(secret));
-  assert.equal((await put(0, "https://other.test")).status, 403);
-  assert.equal((await put(0)).status, 200);
-  assert.equal((await put(0)).status, 409);
-  assert.equal((await put(1)).status, 200);
-  assert.equal((await (await fetch(url, { headers })).json()).revision, 2);
-  db.findOne = async () => {
-    throw Error("private");
+    assert.equal(r.status, status, path);
+    return r;
   };
-  assert.equal((await fetch(url, { headers })).status, 503);
+  const cookies = {};
+  async function login(username, password) {
+    let r = await request("/api/login", "", { username, password });
+    let c = r.headers.get("set-cookie");
+    assert.ok(c.includes("HttpOnly") && c.includes("Secure"));
+    return (cookies[username] = c.split(";")[0]);
+  }
+  const me = async (c) => (await request("/api/me", c)).json();
+  const act = async (c, obj, code = 200) =>
+    (
+      await request(
+        "/api/action",
+        c,
+        { revision: row?.revision || 0, ...obj },
+        code,
+      )
+    ).json();
+  const read = async () => (await request("/api/workspace", cookies.hr)).json();
+  await request("/api/workspace", "", null, 401);
+  await request(
+    "/api/login",
+    "",
+    { username: "hr", password: passwords.employee },
+    401,
+  );
+  await request(
+    "/api/login",
+    "",
+    { username: "hr", password: passwords.hr },
+    403,
+    "https://another.test",
+  );
+  for (const r of Object.keys(keys)) {
+    let c = await login(r, passwords[r]);
+    assert.equal((await me(c)).role, r);
+    if (r !== "hr") {
+      await request("/api/workspace", c, null, 403);
+      await request("/api/workspace", c, {}, 403);
+      await request("/hr", c, null, 302);
+    }
+  }
+  const { manager: m, ceo: c, employee: e, hr: h } = cookies;
+  const html = await (await request("/hr", h)).text();
+  assert.ok(
+    html.includes("Create activation link") && html.includes("logoutHR"),
+  );
+  new Function(html.split("<script>")[1].split("</script>")[0]);
+  new Function(
+    (await (await request("/")).text())
+      .split("<script>")[1]
+      .split("</script>")[0],
+  );
+  assert.ok(!(await me(c)).people);
+  assert.ok(
+    (await me(m)).team.every((p) => !p.pay && p.team === "Engineering"),
+  );
+  assert.equal((await me(e)).person.name, "Leela Das");
+  await act(c, { action: "assign" }, 403);
+  await act(
+    m,
+    { action: "assign", i: 14, title: "Invalid", due: today() },
+    403,
+  );
+  await act(e, { action: "assign", i: 13 }, 403);
+  await act(m, { action: "assign", i: 13, title: "QA handoff", due: today() });
+  let emp = (await me(e)).person;
+  assert.equal(emp.work.at(-1).title, "QA handoff");
+  await act(e, {
+    action: "report",
+    task: emp.work.length - 1,
+    note: "Tested",
+    done: true,
+    i: 12,
+  });
+  assert.equal(
+    (await me(m)).team.find((p) => p.i === 13).work.at(-1).done,
+    true,
+  );
+  await act(e, { action: "in" });
+  await act(e, { action: "in" }, 409);
+  await act(e, { action: "out" });
+  const date = new Date(Date.parse(today()) + 86400000)
+    .toISOString()
+    .slice(0, 10);
+  await act(e, { action: "leave", date });
+  await act(m, { action: "decide", date, i: 13, approve: true });
+  assert.equal((await me(e)).person.records[date], "Paid leave");
+  await act(e, { action: "quiz", answers: [2, 1] });
+  assert.equal((await me(e)).person.score, 100);
+  let d = await read();
+  d.data.people.push({ ...d.data.people[13], name: "Sample Hire" });
+  await request("/api/workspace", h, d);
+  await request("/api/workspace", h, d, 409);
+  const i = d.data.people.length - 1;
+  const { link } = await (
+    await request("/api/invite", h, { revision: row.revision, i })
+  ).json();
+  const [username, code] = link.split("/").slice(-2),
+    password = token();
+  await request("/api/activate", "", { username, code, password });
+  await request("/api/activate", "", { username, code, password }, 403);
+  assert.equal(
+    (await me(await login(username, password))).person.name,
+    "Sample Hire",
+  );
+  await request("/api/logout", e, {});
+  await request("/api/me", e, null, 401);
   console.log(
-    "PASS — cloud authentication, origin, mocked persistence, conflicts and outage",
+    "PASS — four dashboards, isolation, clock, leave, reporting, quiz, activation and logout",
   );
 } finally {
   server.close();

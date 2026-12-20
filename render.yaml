@@ -17,5 +17,5 @@ services:
         sync: false
       - key: ATLAS_PASSWORD
         sync: false
-      - key: DEMO_PASSWORD
+      - key: ROLE_HASHES
         sync: false

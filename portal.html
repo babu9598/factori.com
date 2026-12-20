@@ -1,0 +1,1169 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>factori.com · People Operations</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      font:
+        15px/1.5 system-ui,
+        sans-serif;
+      color: #173731;
+      background: #f4f7f5;
+    }
+    header,
+    .row,
+    nav {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    header {
+      padding: 16px 5%;
+      background: white;
+      border-bottom: 1px solid #dbe6df;
+    }
+    .brand {
+      font-size: 24px;
+      letter-spacing: -1.4px;
+      font-weight: 780;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand i {
+      height: 34px;
+      width: 34px;
+      background:
+        linear-gradient(white, white) 9px 15px/6px 10px no-repeat,
+        linear-gradient(white, white) 19px 9px/6px 16px no-repeat,
+        radial-gradient(circle at 12px 9px, #bfecac 3px, transparent 3px),
+        #087560;
+      border-radius: 10px;
+    }
+    main {
+      max-width: 1180px;
+      width: 91%;
+      margin: 36px auto;
+    }
+    h1,
+    h2,
+    h3,
+    p {
+      margin: 0;
+    }
+    h1 {
+      font-size: clamp(26px, 3vw, 36px);
+      letter-spacing: -1px;
+      line-height: 1.2;
+      margin: 5px 0 10px;
+    }
+    h2 {
+      font-size: 19px;
+      margin-bottom: 14px;
+    }
+    p,
+    small {
+      color: #64766f;
+    }
+    small {
+      font-size: 13px;
+    }
+    .end {
+      margin-left: auto;
+    }
+    button,
+    input,
+    select,
+    textarea {
+      font: inherit;
+      padding: 10px 15px;
+      background: white;
+      color: inherit;
+      border: 1px solid #cfdcd6;
+      border-radius: 9px;
+      max-width: 100%;
+    }
+    button {
+      cursor: pointer;
+      font-weight: 620;
+      font-size: 14px;
+    }
+    button:hover {
+      background: #e2eee9;
+    }
+    .primary,
+    nav .on {
+      background: #08765d;
+      border-color: #08765d;
+      color: white;
+    }
+    .primary:hover {
+      background: #075343;
+    }
+    label {
+      display: block;
+      font-weight: 600;
+      font-size: 14px;
+      margin: 15px 0;
+    }
+    label > * {
+      display: block;
+      width: 100%;
+      margin-top: 6px;
+      font-weight: 400;
+    }
+    .panel,
+    dialog,
+    .login {
+      border-radius: 18px;
+      border: 1px solid #dbe5df;
+      background: white;
+      padding: 24px;
+      margin: 18px 0;
+      box-shadow: 0 3px 10px #13352703;
+      min-width: 0;
+    }
+    .kicker {
+      font-size: 11px;
+      color: #08765d;
+      text-transform: uppercase;
+      letter-spacing: 1.7px;
+      font-weight: 750;
+    }
+    .login {
+      max-width: 960px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      padding: 0;
+      overflow: hidden;
+      margin: 7vh auto;
+      box-shadow: 0 18px 50px #264a3d0d;
+    }
+    .login section,
+    .login form {
+      padding: clamp(26px, 4.5vw, 58px);
+    }
+    .login section {
+      background: #123e36;
+      color: white;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 45px;
+    }
+    .login h1 {
+      font-size: 40px;
+      letter-spacing: -1.7px;
+    }
+    .login section p,
+    .login section small {
+      color: #c2e2d6;
+    }
+    .login section .kicker {
+      color: #b8f6b4;
+    }
+    .login form button {
+      width: 100%;
+      margin: 10px 0;
+    }
+    .login input {
+      padding: 13px;
+    }
+    .chip {
+      display: inline-block;
+      background: #e3f6ed;
+      color: #12674f;
+      border-radius: 24px;
+      padding: 5px 11px;
+      font-size: 12px;
+      font-weight: 660;
+    }
+    .warn {
+      background: #fff1d9;
+      color: #8a4d0a;
+    }
+    .cards,
+    .split {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin: 22px 0;
+    }
+    .split {
+      grid-template-columns: 1.2fr 1fr;
+    }
+    .cards .panel,
+    .split > .panel {
+      margin: 0;
+    }
+    .cards b {
+      display: block;
+      font-size: clamp(22px, 2.4vw, 31px);
+      letter-spacing: -1px;
+      margin-top: 9px;
+    }
+    .cards .panel:first-child {
+      background: #0c6353;
+      color: white;
+    }
+    .cards .panel:first-child small {
+      color: #d2f4ec;
+    }
+    .line {
+      padding: 15px 0;
+      border-bottom: 1px solid #eaf0ed;
+      overflow-wrap: anywhere;
+    }
+    .line:last-child {
+      border: 0;
+    }
+    .line > div:first-child {
+      min-width: 0;
+      flex: 1;
+    }
+    .notice {
+      padding: 12px 18px;
+      border-radius: 12px;
+      background: #e1f4ea;
+      margin: 15px 0;
+    }
+    .err {
+      color: #ab341f;
+    }
+    nav {
+      gap: 6px;
+      margin: 22px 0;
+    }
+    nav button {
+      background: transparent;
+      border: 0;
+      color: #49675c;
+    }
+    .bar {
+      height: 9px;
+      background: #e6efea;
+      border-radius: 8px;
+      margin: 12px 0;
+    }
+    .bar div {
+      background: #219c79;
+      border-radius: 8px;
+      height: 100%;
+    }
+    dialog {
+      width: min(94%, 500px);
+      margin: auto;
+      color: inherit;
+      overflow-wrap: anywhere;
+    }
+    dialog::backdrop {
+      background: #102c2766;
+    }
+    pre {
+      font: inherit;
+      white-space: pre-wrap;
+    }
+    .cal {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 5px;
+      margin: 15px 0;
+    }
+    .cal span {
+      padding: 9px 0;
+      border-radius: 8px;
+      text-align: center;
+      background: #f3f6f5;
+      font-size: 13px;
+    }
+    .cal .present {
+      background: #c8efdc;
+    }
+    .cal .away {
+      background: #dedbff;
+    }
+    .cal .waiting {
+      background: #ffeaba;
+    }
+    .cal .absent {
+      background: #ffdbd2;
+    }
+    .cal .today {
+      outline: 2px solid #167c68;
+    }
+    #error {
+      position: sticky;
+      top: 0;
+      background: #fff0e9;
+      z-index: 3;
+      color: #9f3c21;
+      text-align: center;
+    }
+    #error:not(:empty) {
+      padding: 12px;
+    }
+    footer {
+      text-align: center;
+      margin: 25px;
+      color: #6b8077;
+      font-size: 12px;
+    }
+    @media (max-width: 800px) {
+      .split,
+      .login {
+        grid-template-columns: 1fr;
+      }
+      .cards {
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+      .login {
+        margin: 15px auto;
+      }
+      .login section {
+        gap: 14px;
+      }
+      .login h1 {
+        font-size: 28px;
+      }
+      .login section svg,
+      .login section small {
+        display: none;
+      }
+      main {
+        margin: 20px auto;
+      }
+      .panel {
+        padding: 16px;
+      }
+      .row {
+        gap: 8px;
+      }
+      header {
+        gap: 8px;
+      }
+      .line .end {
+        max-width: 52%;
+      }
+      nav button {
+        padding: 9px;
+      }
+      .brand {
+        font-size: 21px;
+      }
+    }
+    @media print {
+      body > *:not(dialog),
+      dialog button {
+        display: none;
+      }
+      dialog {
+        position: static;
+        border: none;
+        width: 100%;
+        max-height: none;
+      }
+    }
+  </style>
+  <header>
+    <div class="brand"><i></i>factori.com</div>
+    <div class="end" id="who"></div>
+  </header>
+  <div id="error" role="alert"></div>
+  <main id="root">Loading workspace…</main>
+  <footer>Independent interview demo · Fictional data only · v1.1.0</footer>
+  <dialog id="pop"></dialog>
+  <script>
+    let me,
+      tab = 0,
+      month = "",
+      busy = false;
+    const root = document.querySelector("#root"),
+      who = document.querySelector("#who"),
+      pop = document.querySelector("#pop"),
+      err = document.querySelector("#error");
+    const esc = (v) =>
+      String(v ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+    const money = (v) => "₹" + Math.round(v).toLocaleString("en-IN");
+    const btn = (t, f, c = "") =>
+      '<button type=button class="' +
+      c +
+      '" onclick="' +
+      f +
+      '">' +
+      t +
+      "</button>";
+    const line = (a, b = "") =>
+      '<div class="line row"><div>' +
+      a +
+      "</div><div class=end>" +
+      b +
+      "</div></div>";
+    const chip = (t, w = false) =>
+      '<span class="chip ' + (w ? "warn" : "") + '">' + esc(t) + "</span>";
+    const panel = (t, b) =>
+      "<div class=panel><h2>" + t + "</h2>" + b + "</div>";
+    const cards = (a) =>
+      "<div class=cards>" +
+      a
+        .map(
+          ([t, v]) =>
+            "<div class=panel><small>" +
+            t +
+            "</small><b>" +
+            esc(v) +
+            "</b></div>",
+        )
+        .join("") +
+      "</div>";
+    const split = (a, b) => "<div class=split>" + a + b + "</div>";
+    const bar = (v, total) =>
+      '<div class=bar><div style="width:' +
+      (100 * v) / Math.max(1, total) +
+      '%"></div></div>';
+    const title = (k, t, s) =>
+      "<div class=kicker>" +
+      k +
+      "</div><h1>" +
+      esc(t) +
+      "</h1><p>" +
+      esc(s) +
+      "</p>";
+    const input = (t, n, type = "text", attrs = "") =>
+      "<label>" +
+      t +
+      '<input required type="' +
+      type +
+      '" name="' +
+      n +
+      '" ' +
+      attrs +
+      "></label>";
+    const empty = "<p>Nothing pending.</p>";
+    const roleNames = {
+      employee: "Employee",
+      manager: "Manager",
+      ceo: "CEO",
+      hr: "HR Admin",
+    };
+    const time = (t) =>
+      new Date(t).toLocaleTimeString("en-IN", {
+        timeZone: "Asia/Kolkata",
+        hour: "2-digit",
+        minute: "2-digit",
+      });
+    async function api(path, v) {
+      let r = await fetch(
+        "/api/" + path,
+        v
+          ? {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(v),
+            }
+          : {},
+      );
+      let x = await r.json();
+      if (!r.ok) {
+        if (r.status === 401 && me) {
+          me = null;
+          pop.close();
+          login();
+        }
+        throw Error(x);
+      }
+      return x;
+    }
+    function fail(e) {
+      let target = pop.open ? pop.querySelector(".err") : err;
+      target.textContent = e.message;
+    }
+    function login() {
+      who.innerHTML = chip("People Operations");
+      let a = location.hash.match(/^#activate\/(fc\d+)\/([a-f0-9]{64})$/);
+      root.innerHTML =
+        '<div class=login><section><div class=kicker>People operations</div><div><h1>One team.<br>One workspace.</h1><p>Check your day, follow up on tasks and keep your team in sync.</p></div><svg viewBox="0 0 340 112" aria-hidden="true"><path d="M0 111V76Q52 4 125 52T260 38T340 16V112" fill="#32765e"/><path d="M0 110Q70 42 148 85T290 63L340 45V112Z" fill="#77c9a5"/><circle cx="235" cy="23" r="19" fill="#d4f695"/><path d="M0 112Q80 91 158 104T340 88V112Z" fill="#b4ebc8"/></svg><small>Bengaluru · India</small></section><form id=auth><h1 style="font-size:29px">' +
+        (a ? "Activate account" : "Welcome back") +
+        "</h1><p>" +
+        (a
+          ? "Set a password of at least 12 characters."
+          : "Sign in to your role dashboard.") +
+        "</p>" +
+        input(
+          "Username",
+          "username",
+          "text",
+          "autocomplete=username " +
+            (a
+              ? 'readonly value="' + a[1] + '"'
+              : 'placeholder="Enter username"'),
+        ) +
+        input(
+          "Password",
+          "password",
+          "password",
+          "maxlength=128 autocomplete=" +
+            (a ? "new-password minlength=12" : "current-password"),
+        ) +
+        "<button class=primary>" +
+        (a ? "Activate and sign in" : "Sign in →") +
+        "</button><small>Your account determines which records you can access.</small></form></div>";
+      document.querySelector("#auth").onsubmit = async (e) => {
+        e.preventDefault();
+        let b = e.target.querySelector("button");
+        b.disabled = true;
+        err.textContent = "";
+        try {
+          await api(a ? "activate" : "login", {
+            ...Object.fromEntries(new FormData(e.target)),
+            code: a?.[2],
+          });
+          history.replaceState(null, "", "/");
+          await load();
+        } catch (x) {
+          fail(x);
+          b.disabled = false;
+        }
+      };
+    }
+    async function load() {
+      try {
+        me = await api("me");
+        if (me.role === "hr") return location.replace("/hr");
+        month = month || me.today.slice(0, 7);
+        draw();
+      } catch (e) {
+        if (e.message === "Please sign in") login();
+        else fail(e);
+      }
+    }
+    async function logout() {
+      try {
+        await api("logout", {});
+        location.replace("/");
+      } catch (e) {
+        fail(e);
+      }
+    }
+    async function act(v) {
+      if (busy) return;
+      busy = true;
+      try {
+        me = await api("action", { ...v, revision: me.revision });
+        pop.close();
+        draw();
+        root.insertAdjacentHTML(
+          "afterbegin",
+          "<div class=notice role=status>Saved to your workspace.</div>",
+        );
+      } catch (e) {
+        fail(e);
+      } finally {
+        busy = false;
+      }
+    }
+    function modal(t, body, submit, cb) {
+      pop.innerHTML =
+        "<div class=row><h2>" +
+        esc(t) +
+        "</h2>" +
+        btn("Close", "pop.close()", "end") +
+        "</div><div role=alert class=err></div><form>" +
+        body +
+        (submit ? "<button class=primary>" + submit + "</button>" : "") +
+        "</form>";
+      pop.querySelector("form").onsubmit = (e) => {
+        e.preventDefault();
+        cb(Object.fromEntries(new FormData(e.target)));
+      };
+      pop.showModal();
+    }
+    function printout(t, body) {
+      modal(
+        t,
+        "<small>factori.com · Sample only</small><pre>" +
+          esc(body) +
+          "</pre>" +
+          btn("Print / Save PDF", "window.print()"),
+      );
+    }
+    function draw() {
+      err.textContent = "";
+      who.innerHTML =
+        "<div class=row>" +
+        chip(roleNames[me.role]) +
+        btn("Refresh", "load()") +
+        btn("Sign out", "logout()") +
+        "</div>";
+      root.innerHTML =
+        me.role === "ceo"
+          ? ceo()
+          : me.role === "manager"
+            ? manager()
+            : employee();
+    }
+    function ceo() {
+      const sum = (k) => me.groups.reduce((s, g) => s + g[k], 0),
+        n = sum("count"),
+        [h, a] = me.events;
+      return (
+        title(
+          "Executive dashboard",
+          "Company overview",
+          "Read-only · " + me.today + " · India time",
+        ) +
+        cards([
+          ["Active employees", n],
+          ["Monthly CTC estimate", money(sum("cost") / 12)],
+          ["Present today", sum("present")],
+          ["Pending requests", me.pending],
+        ]) +
+        split(
+          panel(
+            "Team performance",
+            me.groups
+              .map((g) =>
+                line(
+                  "<b>" +
+                    esc(g.team) +
+                    "</b> · " +
+                    g.count +
+                    " people<p>" +
+                    g.certified +
+                    " certified · " +
+                    g.reviewed +
+                    " reviewed · " +
+                    g.open +
+                    " open tasks</p>" +
+                    bar(g.certified, g.count),
+                  money(g.cost / 12),
+                ),
+              )
+              .join("") +
+              "<small>Bars show certification progress. Amounts are monthly CTC estimates.</small>",
+          ),
+          panel(
+            "Hiring pipeline",
+            me.pipeline
+              .map((v, i) =>
+                line(["Applied", "Screened", "Interview", "Offer"][i], chip(v)),
+              )
+              .join(""),
+          ),
+        ) +
+        panel(
+          "Automation this month",
+          line(
+            a + " generated steps · " + h + " manual actions",
+            a + h ? Math.round((100 * a) / (a + h)) + "%" : "No activity",
+          ) +
+            bar(a, a + h) +
+            "<small>Illustrative step counts from recorded activity.</small>",
+        )
+      );
+    }
+    function manager() {
+      let requests = [],
+        tasks = [];
+      for (const p of me.team) {
+        for (const [d, v] of Object.entries(p.records))
+          if (v.endsWith("requested"))
+            requests.push(
+              line(
+                "<b>" +
+                  esc(p.name) +
+                  "</b><p>" +
+                  esc(v) +
+                  " · " +
+                  esc(d) +
+                  "</p>",
+                [true, false]
+                  .map((y) =>
+                    btn(
+                      y ? "Approve" : "Decline",
+                      "act({action:'decide',i:" +
+                        p.i +
+                        ",date:'" +
+                        d +
+                        "',approve:" +
+                        y +
+                        "})",
+                      y ? "primary" : "",
+                    ),
+                  )
+                  .join(" "),
+              ),
+            );
+        p.work.forEach((w) =>
+          tasks.push(
+            line(
+              "<b>" +
+                esc(w.title) +
+                "</b><p>" +
+                esc(p.name) +
+                " · Due " +
+                esc(w.due) +
+                "</p><small>" +
+                esc(w.reports.at(-1) || "No report yet") +
+                "</small>",
+              chip(
+                w.done ? "Complete" : w.due < me.today ? "Overdue" : "Open",
+                !w.done,
+              ),
+            ),
+          ),
+        );
+      }
+      return (
+        "<div class=row><div>" +
+        title(
+          "Manager dashboard",
+          "Engineering",
+          "Team attendance and delivery · " + me.today,
+        ) +
+        "</div>" +
+        btn("＋ Assign task", "assign()", "primary end") +
+        "</div>" +
+        cards([
+          ["Direct reports", me.team.length],
+          [
+            "Present today",
+            me.team.filter((p) => p.records[me.today] === "Present").length,
+          ],
+          ["Pending decisions", requests.length],
+          [
+            "Open tasks",
+            me.team.flatMap((p) => p.work).filter((w) => !w.done).length,
+          ],
+        ]) +
+        panel("Leave & correction requests", requests.join("") || empty) +
+        split(
+          panel(
+            "Team today",
+            me.team
+              .map((p) =>
+                line(
+                  "<b>" +
+                    esc(p.name) +
+                    "</b><p>" +
+                    esc(p.role) +
+                    " · " +
+                    (p.score === 100 ? "Certified" : "Training in progress") +
+                    "</p>",
+                  chip(p.records[me.today] || "No record"),
+                ),
+              )
+              .join(""),
+          ),
+          panel("Tasks & latest reports", tasks.join("") || empty),
+        )
+      );
+    }
+    function assign() {
+      modal(
+        "Assign task",
+        "<label>Team member<select name=i>" +
+          me.team
+            .map(
+              (p) => '<option value="' + p.i + '">' + esc(p.name) + "</option>",
+            )
+            .join("") +
+          "</select></label>" +
+          input("Task", "title", "text", "maxlength=120") +
+          input("Due date", "due", "date", 'min="' + me.today + '"'),
+        "Assign",
+        (v) => act({ ...v, i: +v.i, action: "assign" }),
+      );
+    }
+    function choose(n) {
+      tab = n;
+      draw();
+    }
+    function pickMonth() {
+      return (
+        '<input aria-label="Month" type=month value="' +
+        month +
+        '" onchange="if(this.value){month=this.value;draw()}">'
+      );
+    }
+    function employee() {
+      let p = me.person,
+        d = me.today,
+        r = p.records,
+        entries = Object.entries(r),
+        shift = p.punches[d],
+        tasks = p.work,
+        leave = entries.filter(
+          ([k, v]) =>
+            k.slice(0, 4) === d.slice(0, 4) &&
+            ["Paid leave", "Leave requested"].includes(v),
+        ).length;
+      let out =
+        title(
+          "Employee workspace",
+          p.name,
+          p.id + " · " + p.role + " · " + p.team,
+        ) +
+        "<nav>" +
+        [
+          "My day",
+          "Attendance & leave",
+          "Tasks",
+          "Learning",
+          "Pay & reviews",
+          "Profile & letters",
+        ]
+          .map((x, i) => btn(x, "choose(" + i + ")", i === tab ? "on" : ""))
+          .join("") +
+        "</nav>";
+      const hours = (s) =>
+        s?.end
+          ? Math.floor((s.end - s.start) / 3600000) +
+            "h " +
+            (Math.floor((s.end - s.start) / 60000) % 60) +
+            "m"
+          : "";
+      let clock = panel(
+        "Today · " + d + " IST",
+        line(
+          shift
+            ? "In " +
+                time(shift.start) +
+                (shift.end
+                  ? " · Out " + time(shift.end) + " · " + hours(shift)
+                  : "")
+            : esc(r[d] || "No attendance yet"),
+          shift?.end
+            ? chip("Shift complete")
+            : shift
+              ? btn("Punch out", "act({action:'out'})", "primary")
+              : !r[d]
+                ? btn("Punch in", "act({action:'in'})", "primary")
+                : chip(r[d]),
+        ) + line("Time off", btn("Request leave", "requestDay(false)")),
+      );
+      let work = panel(
+        "Assigned tasks",
+        tasks
+          .map((w, j) =>
+            line(
+              "<b>" +
+                esc(w.title) +
+                "</b><p>Due " +
+                esc(w.due) +
+                " · " +
+                (w.done ? "Completed" : w.due < d ? "Overdue" : "In progress") +
+                "</p><small>" +
+                esc(w.reports.at(-1)) +
+                "</small>",
+              btn("Daily report", "report(" + j + ")"),
+            ),
+          )
+          .join("") || empty,
+      );
+      if (!tab)
+        return (
+          out +
+          cards([
+            [
+              "Today",
+              shift && !shift.end ? "On shift" : r[d] || "Not recorded",
+            ],
+            ["Open tasks", tasks.filter((w) => !w.done).length],
+            ["Leave left · demo", 18 - leave + " days"],
+            ["Assessment", p.score == null ? "Pending" : p.score + "%"],
+          ]) +
+          split(
+            clock,
+            panel(
+              "Notifications",
+              p.notices
+                .slice(0, 5)
+                .map((s) => line(esc(s)))
+                .join("") || "<p>No new notifications.</p>",
+            ),
+          ) +
+          work
+        );
+      if (tab === 1) {
+        let start = new Date(month + "-01T00:00:00Z"),
+          cal =
+            "<div class=cal>" +
+            ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"]
+              .map((x) => "<small>" + x + "</small>")
+              .join("") +
+            "<i></i>".repeat(start.getUTCDay());
+        for (let i = 1; i <= days(); i++) {
+          let k = month + "-" + String(i).padStart(2, "0"),
+            s = r[k];
+          cal +=
+            '<span class="' +
+            (k === d ? "today " : "") +
+            (!s
+              ? ""
+              : s === "Present"
+                ? "present"
+                : s === "Paid leave"
+                  ? "away"
+                  : s === "Unpaid leave"
+                    ? "absent"
+                    : "waiting") +
+            '" title="' +
+            esc(s) +
+            '">' +
+            i +
+            "</span>";
+        }
+        return (
+          out +
+          clock +
+          split(
+            panel(
+              "Attendance calendar",
+              pickMonth() +
+                cal +
+                "</div><small>Green · present &nbsp; Purple · paid leave &nbsp; Gold · pending &nbsp; Coral · unpaid</small>",
+            ),
+            panel(
+              "Monthly records",
+              btn("Request correction", "requestDay(true)") +
+                entries
+                  .filter(([k]) => k.startsWith(month))
+                  .sort()
+                  .reverse()
+                  .map(([k, s]) =>
+                    line(
+                      k + " " + hours(p.punches[k]),
+                      chip(s, s.endsWith("requested")),
+                    ),
+                  )
+                  .join("") +
+                line("Annual demo allowance", "18 days"),
+            ),
+          )
+        );
+      }
+      if (tab === 2) return out + work;
+      if (tab === 3) {
+        let l = p.lesson;
+        return (
+          out +
+          panel(
+            esc(l[0]),
+            "<p>" +
+              esc(l[1]) +
+              "</p>" +
+              line(
+                "Training attendance",
+                p.course
+                  ? chip(p.course)
+                  : btn("Complete lesson", "act({action:'learn'})", "primary"),
+              ) +
+              line(
+                "Assessment",
+                p.score === 100
+                  ? btn("View certificate", "certificate()")
+                  : p.course
+                    ? btn("Take test", "quiz()")
+                    : chip("Complete lesson first"),
+              ),
+          )
+        );
+      }
+      if (tab === 4)
+        return (
+          out +
+          pickMonth() +
+          split(
+            panel("Monthly pay estimate", payslip(false)),
+            panel(
+              "Performance",
+              Object.entries(p.reviews)
+                .map(([m, v]) =>
+                  line(
+                    esc(m) +
+                      " · " +
+                      esc(v.goal) +
+                      "<p>" +
+                      esc(v.actual) +
+                      " / " +
+                      esc(v.target) +
+                      " achieved</p>",
+                    money(v.bonus),
+                  ),
+                )
+                .join("") || "<p>No reviews recorded.</p>",
+            ),
+          )
+        );
+      return (
+        out +
+        split(
+          panel(
+            "My profile",
+            line("Employee ID", p.id) +
+              line("Username", esc(me.username)) +
+              line("Department", esc(p.team)) +
+              line("Joining date", esc(p.start)) +
+              line(
+                "Reporting line",
+                p.team === "Engineering" ? "Engineering manager" : "HR Admin",
+              ),
+          ),
+          panel(
+            "Documents",
+            p.letters
+              .map((l, i) =>
+                line(
+                  esc(l.title) + " · " + esc(l.month),
+                  btn("View", "letter(" + i + ")"),
+                ),
+              )
+              .join("") || "<p>No letters issued here yet.</p>",
+          ),
+        )
+      );
+    }
+    function days() {
+      return new Date(
+        Date.UTC(+month.slice(0, 4), +month.slice(5), 0),
+      ).getUTCDate();
+    }
+    function payslip(print) {
+      const p = me.person,
+        a = p.inputs[month] || {},
+        bonus = Number(a.extra || 0) + Number(p.reviews[month]?.bonus || 0),
+        ded = Number(a.deduct || 0);
+      let count = 0,
+        missing = 0;
+      for (let i = 1; i <= days(); i++) {
+        let k = month + "-" + String(i).padStart(2, "0");
+        if (k >= p.start && (!p.last || k <= p.last)) {
+          if (p.records[k] !== "Unpaid leave") count++;
+          if (!p.records[k] || p.records[k].endsWith("requested")) missing++;
+        }
+      }
+      const base = Math.round(((p.pay / 12) * count) / days()),
+        rows = [
+          ["Paid days", count],
+          ["Prorated CTC", money(base)],
+          ["Incentives", money(bonus)],
+          ["Deductions", money(ded)],
+          ["Estimated total", money(base + bonus - ded)],
+        ];
+      let note =
+        missing +
+        " missing or pending days assumed paid. Excludes statutory adjustments.";
+      if (print)
+        return printout(
+          "Illustrative payslip",
+          p.name +
+            " · " +
+            p.id +
+            " · " +
+            month +
+            "\n\n" +
+            rows.map((a) => a.join("   ")).join("\n") +
+            "\n\n" +
+            note,
+        );
+      return (
+        rows.map(([a, b]) => line(a, b)).join("") +
+        "<p>" +
+        note +
+        "</p><br>" +
+        btn("Print payslip", "payslip(true)")
+      );
+    }
+    function letter(i) {
+      let l = me.person.letters[i];
+      printout(l.title, l.body);
+    }
+    function certificate() {
+      let p = me.person;
+      printout(
+        "Certificate of completion",
+        p.name + " · " + p.id + "\n" + p.lesson[0] + " · Score 100%",
+      );
+    }
+    function requestDay(correct) {
+      modal(
+        correct ? "Regularise as present" : "Request one day of paid leave",
+        input(
+          "Date",
+          "date",
+          "date",
+          (correct ? "max" : "min") + '="' + me.today + '"',
+        ),
+        "Submit request",
+        (v) => act({ ...v, action: correct ? "correct" : "leave" }),
+      );
+    }
+    function report(j) {
+      let w = me.person.work[j];
+      modal(
+        w.title,
+        "<pre>" +
+          esc(w.reports.join("\n")) +
+          "</pre><label>Update<textarea name=note required maxlength=400></textarea></label><label>Status<select name=status><option>In progress</option><option " +
+          (w.done ? "selected" : "") +
+          ">Complete</option></select></label>",
+        "Save report",
+        (v) =>
+          act({
+            action: "report",
+            task: j,
+            note: v.note,
+            done: v.status === "Complete",
+          }),
+      );
+    }
+    function quiz() {
+      modal(
+        "Role assessment",
+        me.person.lesson
+          .slice(2)
+          .map(
+            ([q, a, b], i) =>
+              "<label>" +
+              esc(q) +
+              "<select required name=q" +
+              i +
+              '><option value="">Select</option><option value=1>' +
+              esc(a) +
+              "</option><option value=2>" +
+              esc(b) +
+              "</option></select></label>",
+          )
+          .join(""),
+        "Submit",
+        async (v) => {
+          await act({ action: "quiz", answers: [+v.q0, +v.q1] });
+          if (!pop.open)
+            modal(
+              "Score · " + me.person.score + "%",
+              me.person.score === 100
+                ? "Certificate ready."
+                : "Review the lesson and retry.",
+            );
+        },
+      );
+    }
+    addEventListener("pageshow", (e) => {
+      if (e.persisted) location.reload();
+    });
+    if (location.hash.startsWith("#activate/")) login();
+    else load();
+  </script>
+</html>
