@@ -1,4 +1,4 @@
-# factori.com • People Operations v2.0.0
+# factori.com • People Operations v2.1.0
 
 ## Angular application
 
@@ -14,9 +14,19 @@ Use Node.js 24. Run `npm ci --ignore-scripts` and `npm run demo`. Open the loopb
 
 Run `npm test` to compile the Angular client, run the API isolation and workflow tests, and check the offline preview. `npm run build` runs the Angular compiler, esbuild with the Angular linker, and Sass. Generated assets stay out of Git. The root HTML files and old dashboard scripts are retained for reference and the legacy offline preview. The hosted application serves only the compiled client.
 
+### Angular rehearsal
+
+1. In a private window, use Apply for a role at /apply. Submit invented résumé text and save the private status URL. It expires in 30 days. Never use personal records.
+2. As HR, refresh Hiring, find the candidate, review the keyword matches and schedule a 30-minute interview in IST. On the candidate page, refresh status, confirm the slot and download the calendar file. Rescheduling requires another confirmation.
+3. Refresh Hiring, evaluate, generate and release the offer. Accept on the applicant page. Refresh Hiring, open Offer and start onboarding. HR can now create a one-time activation link, assign a manager and review documents. Use separate browser profiles for different accounts.
+4. Activate the employee account. Review the offer, appointment and NDA under Profile & letters. In Onboarding & KYC, download and submit both generated samples and acknowledge induction. In HR → Onboarding, verify each sample or return it with a reason. In Learning complete the lesson and assessment. Day 30 remains pending until the assigned manager submits feedback in Probation. Day 60 and 90 feedback appears in HR → Performance too.
+5. In Time & leave import fictional clock data with header `employeeId,date,in,out` and values like `FC1014,2026-12-01,09:00,17:00` for an unrecorded day in the selected month. Check exceptions before exporting the monthly payroll estimate.
+
+This is a rehearsal. Keyword matches support human review. Calendar downloads, in-app reminders and CSV imports do not connect to external calendars, messaging services or biometric devices. The KYC queue accepts generated text samples only. No real identity check or signature is performed.
+
 ### Hosted workflows
 
-- HR → User accounts creates employee and manager links for hires. Each username has a separate sign-in. Share the single-use link privately within 24 hours. Managers see their department excluding themselves. The built-in manager covers Engineering.
+- HR → User accounts creates employee and manager links for hires. Each username has a separate sign-in. Share the single-use link privately within 24 hours. Under Reporting managers, choose Assign manager. Only activated managers in the same department can be selected. New hires start with HR. Existing Engineering records default to the demo manager. Managers can only act on their own reports.
 - HR or manager → Training → Assign training adds a lesson, deadline and one-question check. Employees complete these in Learning. A failed check allows a retry. Role induction remains a separate two-question assessment. The overview certification count measures role induction.
 - HR → Assessments tracks submissions. Passing certificates and HR letters support Print / Save PDF. Use A4 with browser headers and footers off.
 - Employees submit their own task reports. HR and managers review progress. Refresh between sessions to load new records.

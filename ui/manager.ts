@@ -1,5 +1,6 @@
 import { Component, inject, signal } from "@angular/core";
 import { State, Row, action } from "./state";
+import { milestones } from "./flows";
 import { Grid, Stats, row, tasks, results } from "./shared";
 @Component({
   imports: [Grid, Stats],
@@ -67,6 +68,19 @@ import { Grid, Stats, row, tasks, results } from "./shared";
         [rows]="filtered"
       />
     }
+    @if (!tab && due) {
+      <section class="row">
+        <b>{{ due }} probation check-ins due</b
+        ><button (click)="s.go(5)">Review check-ins</button>
+      </section>
+    }
+    @if (tab === 5) {
+      <data-list
+        title="Probation check-ins"
+        [columns]="['Employee', 'Review', 'Due', 'Status', 'Rating']"
+        [rows]="milestones"
+      />
+    }
     @if (tab === 4) {
       <data-list
         title="Training & results"
@@ -89,6 +103,14 @@ export class Manager {
   filter = signal("All");
   get team(): Row[] {
     return this.s.me().team;
+  }
+  get milestones() {
+    return milestones(this.s, this.team);
+  }
+  get due() {
+    return this.milestones.filter((x) =>
+      ["Due today", "Overdue"].includes(x.cells[3]),
+    ).length;
   }
   get present() {
     return this.team.filter((p) => p.records[this.s.me().today] === "Present")

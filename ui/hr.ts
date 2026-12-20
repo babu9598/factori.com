@@ -14,6 +14,16 @@ import {
   shift,
   dateLabel,
 } from "./state";
+import {
+  kyc,
+  leadName,
+  assignManager,
+  pack,
+  milestones,
+  calendar,
+  previewImport,
+  issues,
+} from "./flows";
 import { Grid, Stats, Pipeline, row, stages, results, tasks } from "./shared";
 const skills: Record<string, string[]> = {
   "Full Stack Developer": ["React", "Node.js", "SQL", "Git"],
@@ -48,6 +58,57 @@ export class HR {
   money = money;
   dateLabel = dateLabel;
   today = today;
+  get reporting() {
+    return this.s.staff
+      .filter((p) => !p.exit?.closed && (!p.exit || p.exit.last >= today()))
+      .map((p) =>
+        row(
+          [p.name, p.id, p.team, leadName(this.s, p)],
+          action("Assign manager", () => assignManager(this.s, p)),
+        ),
+      );
+  }
+  get proofs() {
+    return kyc(this.s);
+  }
+  get setupDue() {
+    return this.s.staff.filter(
+      (p) =>
+        !p.exit?.closed &&
+        (!p.exit || p.exit.last >= today()) &&
+        (!p.done.includes(1) || p.lead === "hr"),
+    ).length;
+  }
+  get pendingProofs() {
+    return this.proofs.filter((r) => r.cells[2] === "Pending").length;
+  }
+  get milestones() {
+    return milestones(this.s, this.s.active);
+  }
+  get exceptions() {
+    return this.paid.flatMap((p) =>
+      issues(p, this.m).map((c) =>
+        row(
+          c,
+          action("Open day", () => {
+            this.s.day.set(c[1]);
+            this.s.go(6);
+          }),
+        ),
+      ),
+    );
+  }
+  async punches(input: HTMLInputElement) {
+    const f = input.files?.[0];
+    input.value = "";
+    if (!f) return;
+    try {
+      if (f.size > 30000) throw Error("Maximum file size 30 KB.");
+      previewImport(this.s, await f.text());
+    } catch (e) {
+      this.s.ask("Import stopped", [], "", undefined, (e as Error).message);
+    }
+  }
   get m() {
     return this.s.month();
   }
@@ -73,7 +134,8 @@ export class HR {
         (this.team() === "All teams" ||
           (p.role === "HR Executive" ? "People" : "Engineering") ===
             this.team()) &&
-        (p.stage !== 4 || p.start.startsWith(today().slice(0, 7))),
+        !p.closed &&
+        (p.stage !== 4 || p.start?.startsWith(today().slice(0, 7))),
     );
     return stages.map((_, i) => list.filter((p) => p.stage === i).length);
   }
@@ -159,6 +221,7 @@ export class HR {
         p.done.includes(0) ? "Verification confirmed" : "Unverified",
         p.account,
         "Interview notes · " + (p.feedback || "No notes"),
+        "Reporting manager · " + leadName(this.s, p),
         "Training · " + (p.course || "Pending"),
         "Score · " + (p.score ?? "Pending"),
       ].join("\n"),
@@ -172,19 +235,74 @@ export class HR {
           [
             p.name,
             p.role,
-            stages[p.stage],
-            this.match(p).length + " / " + skills[p.role].length,
+            p.closed
+              ? "Closed"
+              : p.stage === 4
+                ? "Hired"
+                : p.decision ||
+                  (p.stage === 2 && p.confirmed
+                    ? "Interview confirmed"
+                    : stages[p.stage]),
+            Math.round((100 * this.match(p).length) / skills[p.role].length) +
+              "% · " +
+              this.match(p).length +
+              " / " +
+              skills[p.role].length,
             p.date?.replace("T", " ") || "—",
           ],
-          ...(p.stage === 4
-            ? [action("File", () => this.profile({ ...p, id: staffId(p.i) }))]
-            : [
-                action(
-                  ["Screen", "Schedule", "Evaluate", "Offer"][p.stage],
-                  () => this.process(p),
-                ),
-                action("Message", () => this.draft(p)),
-              ]),
+          ...(p.closed
+            ? []
+            : p.stage === 4
+              ? [action("File", () => this.profile({ ...p, id: staffId(p.i) }))]
+              : [
+                  action(
+                    ["Screen", "Schedule", "Evaluate", "Offer"][p.stage],
+                    () => this.process(p),
+                  ),
+                  action("Message", () => this.draft(p)),
+                  ...(p.stage === 2
+                    ? [
+                        action("Calendar", () => calendar(p)),
+                        action("Reschedule", () =>
+                          this.s.ask(
+                            "Reschedule interview",
+                            [
+                              field(
+                                "date",
+                                "Interview time (IST)",
+                                "datetime-local",
+                                p.date,
+                              ),
+                            ],
+                            "Change time",
+                            (v) =>
+                              this.s.save(
+                                "Rescheduled · " + p.name,
+                                (d) => (d.people[p.i].date = v.date),
+                              ),
+                            "A new time requires fresh confirmation from the applicant.",
+                          ),
+                        ),
+                      ]
+                    : []),
+                  ...(!p.decision
+                    ? [
+                        action("Close", () =>
+                          this.s.ask(
+                            "Close application",
+                            [],
+                            "Confirm closure",
+                            () =>
+                              this.s.save(
+                                "Application closed · " + p.name,
+                                (d) => (d.people[p.i].closed = true),
+                              ),
+                            p.name + " · This ends the candidate workflow.",
+                          ),
+                        ),
+                      ]
+                    : []),
+                ]),
         ),
       );
   }
@@ -254,7 +372,9 @@ export class HR {
               work: [],
               doc: "",
               account: "Awaiting activation",
+              lead: "hr",
             });
+          if (n === 3) d.letters.unshift(...pack({ ...a, id: staffId(p.i) }));
         },
         n === 3 ? 5 : 1,
         () => {
@@ -292,12 +412,23 @@ export class HR {
             "date",
             "Interview time (IST)",
             "datetime-local",
-            p.date || today() + "T10:00",
+            p.date ||
+              new Date(Math.ceil(Date.now() / 1800000) * 1800000 + 21600000)
+                .toISOString()
+                .slice(0, 16),
           ),
         ],
         "Schedule interview",
         next,
-        "Demo calendar only. No invitation will be sent.",
+        "30 minutes · IST. Save a calendar file after scheduling. No email is sent.",
+      );
+    if (n === 2 && p.application && !p.confirmed)
+      return this.s.ask(
+        "Awaiting confirmation",
+        [],
+        "",
+        undefined,
+        "Ask the applicant to confirm the interview on their private application page.",
       );
     if (n === 2)
       return this.s.ask(
@@ -327,11 +458,43 @@ export class HR {
       "\nAnnual CTC · " +
       money(p.pay) +
       "\n\nPlease confirm your acceptance and joining date.\n\nPeople Operations";
-    this.s.ask("Draft offer", [], "Simulate acceptance", () => next(), offer, {
-      extra: action("Print / PDF", () =>
-        this.s.paper("Offer of employment", offer),
-      ),
-    });
+    if (p.application && !p.released)
+      return this.s.ask(
+        "Draft offer",
+        [],
+        "Release offer",
+        () =>
+          this.s.save(
+            "Offer released · " + p.name,
+            (d) => (d.people[p.i].released = true),
+          ),
+        offer,
+        {
+          extra: action("Print / PDF", () =>
+            this.s.paper("Offer of employment", offer),
+          ),
+        },
+      );
+    if (p.application && !p.decision)
+      return this.s.ask(
+        "Awaiting candidate",
+        [],
+        "",
+        undefined,
+        "The offer is available on the private application page.",
+      );
+    this.s.ask(
+      "Draft offer",
+      [],
+      p.application ? "Start onboarding" : "Simulate acceptance",
+      () => next(),
+      offer,
+      {
+        extra: action("Print / PDF", () =>
+          this.s.paper("Offer of employment", offer),
+        ),
+      },
+    );
   }
   get joining() {
     return this.s.staff.map((p) =>
@@ -340,49 +503,42 @@ export class HR {
           p.name,
           p.start,
           shift(p.start, 29),
-          p.done.length + " / 5",
+          p.done.length === 5
+            ? "Complete"
+            : [0, 1, 2, 3].every((j) => p.done.includes(j))
+              ? "Day 30 pending"
+              : p.done.length + " / 5",
           p.account,
         ],
         action("Checklist", () => this.checklist(p)),
+        action("Assign manager", () => assignManager(this.s, p)),
+        action("Documents", () => this.s.go(10)),
       ),
     );
   }
   checklist(p: Row) {
+    const tasks = checks
+      .map((l, j) => (p.done.includes(j) ? "✓ " : "○ ") + l)
+      .join("\n");
     this.s.ask(
       p.name,
+      [],
+      "",
+      undefined,
       [
-        field("doc", "Document reference (demo only)", "text", p.doc, {
-          optional: true,
-        }),
-        ...checks.map((t, j) =>
-          field("c" + j, t, "checkbox", p.done.includes(j), {
-            locked: j === 3,
-          }),
-        ),
-      ],
-      "Save progress",
-      (v) => {
-        if (v.c0 && !v.doc.trim())
-          return this.s.error.set("Enter a sample document reference first.");
-        this.s.save("Updated onboarding · " + p.name, (d) =>
-          Object.assign(d.people[p.i], {
-            doc: v.doc,
-            done: checks.map((_, j) => j).filter((j) => v["c" + j]),
-          }),
-        );
-      },
-      p.role +
-        " · " +
-        p.id +
-        "\nStarts " +
-        p.start +
-        " · Day 30 " +
-        shift(p.start, 29),
-      {
-        extra: action("Create activation link", () =>
-          this.invite(p, "employee"),
-        ),
-      },
+        p.role + " · " + p.id,
+        "Starts " + p.start + " · Day 30 " + shift(p.start, 29),
+        "Manager · " + leadName(this.s, p),
+        tasks,
+        "KYC and induction are completed through the employee portal. Manager feedback closes day 30.",
+      ].join("\n\n"),
+      p.account === "Activated"
+        ? { extra: action("Assign manager", () => assignManager(this.s, p)) }
+        : {
+            extra: action("Create activation link", () =>
+              this.invite(p, "employee"),
+            ),
+          },
     );
   }
   get accounts() {
@@ -625,6 +781,12 @@ export class HR {
             }),
           1,
         ),
+      Object.entries(p.checkins || {})
+        .map(
+          ([day, x]: [string, any]) =>
+            "Day " + day + " · " + x.rating + "/5 · " + x.feedback,
+        )
+        .join("\n"),
     );
   }
   get files() {

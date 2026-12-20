@@ -840,3 +840,31 @@ td > span:last-child {
 td:first-child > span:last-child {
   max-width: 230px;
 }
+.apply {
+  max-width: 640px;
+  padding: 16px;
+  margin: 6vh auto;
+  input,
+  textarea,
+  select {
+    width: 100%;
+  }
+  h2 {
+    margin-top: 20px;
+  }
+  textarea {
+    resize: vertical;
+  }
+}
+.applyLink {
+  display: block;
+  text-align: center;
+  margin: 20px auto;
+}
+a {
+  color: #174f97;
+  font-weight: 600;
+}
+input[type="file"] {
+  width: 220px;
+}

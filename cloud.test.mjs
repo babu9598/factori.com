@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { once } from "node:events";
-import { hash, token, today } from "./access.mjs";
+import { hash, proofText, token, today } from "./access.mjs";
 import { createApp } from "./cloud.mjs";
 let row = null;
 const db = {
@@ -193,7 +193,68 @@ try {
   );
   await act(mgr, training, 403);
   await act(mgr, { ...training, i: 14 }, 403);
+  const flow = async (cookie, v, status = 200) =>
+    request("/api/people", cookie, { ...v, revision: row.revision }, status);
+  const lead = { action: "lead", i: 17, lead: req.username };
+  await act(mgr, { ...training, i: 17 }, 403);
+  await flow(mgr, lead, 403);
+  await flow(h, { ...lead, i: 14 }, 400);
+  await flow(h, { ...lead, i: 13 }, 400);
+  await flow(h, lead);
+  assert.deepEqual(
+    (await me(mgr)).team.map((p) => p.i),
+    [17],
+  );
   await act(mgr, { ...training, i: 17 });
+  await flow(h, { ...lead, lead: "hr" });
+  await act(mgr, { ...training, i: 17 }, 403);
+  for (const kind of ["Identity", "Address"]) {
+    const upload = { action: "proof", kind, content: proofText(13, kind) };
+    const review = { action: "reviewProof", i: 13, kind, approve: true };
+    await flow(e, { ...upload, content: "invalid" }, 400);
+    await flow(e, upload);
+    await flow(m, review, 403);
+    await flow(h, { ...review, approve: false, reason: "Please resubmit" });
+    await flow(e, upload);
+    await flow(h, review);
+    assert.equal((await me(e)).person.done.includes(0), kind === "Address");
+    assert.equal((await me(m)).team.find((p) => p.i === 13).proofs, undefined);
+  }
+  {
+    const application = {
+      action: "apply",
+      name: "Demo Test",
+      role: "Angular Developer",
+      cv: "Angular Git",
+      sample: true,
+    };
+    const { code } = await (
+      await request("/api/candidate", "", application)
+    ).json();
+    const check = await (
+      await request("/api/candidate", "", { code, action: "status" })
+    ).json();
+    assert.equal(check.stage, 0);
+    assert.equal(check.cv, undefined);
+    await request("/api/candidate", "", { code, action: "accept" }, 409);
+    await request(
+      "/api/candidate",
+      "",
+      { code: token(), action: "status" },
+      403,
+    );
+  }
+  const feedback = {
+    action: "feedback",
+    day: 30,
+    i: 13,
+    rating: 4,
+    feedback: "Review next goals",
+  };
+  await flow(e, feedback, 403);
+  await flow(m, feedback);
+  await flow(m, feedback, 409);
+  assert.ok((await me(e)).person.done.includes(4));
   await request("/api/logout", e, {});
   await request("/api/me", e, null, 401);
   console.log(

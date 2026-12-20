@@ -113,7 +113,14 @@ export const menus: Record<Role, string[]> = {
     "People costs",
     "Automation",
   ],
-  manager: ["Overview", "My team", "Approvals", "Tasks & reports", "Training"],
+  manager: [
+    "Overview",
+    "My team",
+    "Approvals",
+    "Tasks & reports",
+    "Training",
+    "Probation",
+  ],
   employee: [
     "My day",
     "Attendance & leave",
@@ -122,6 +129,7 @@ export const menus: Record<Role, string[]> = {
     "Pay & reviews",
     "Profile & letters",
     "Notifications",
+    "Onboarding & KYC",
   ],
 };
 interface Prompt {
@@ -238,6 +246,15 @@ export class State {
     this.dialog.set(null);
     this.message.set("Changes saved");
     setTimeout(() => this.message.set(""), 2400);
+  }
+  workflow(v: Row) {
+    return this.run(async () => {
+      const target = this.role === "hr" ? this.workspace : this.me;
+      target.set(
+        await this.api("people", { ...v, revision: target().revision }),
+      );
+      this.saved();
+    });
   }
   act(v: Row, after?: () => void) {
     return this.run(async () => {

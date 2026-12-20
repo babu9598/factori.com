@@ -94,7 +94,10 @@ const guard: CanActivateFn = async (route) => {
       </button>
       <small>For access, contact your HR administrator.</small>
     </form>
-    <small>Independent interview demo · Fictional data only · v2.0.0</small>
+    @if (!invite) {
+      <a class="applyLink" href="/apply">Apply for a role →</a>
+    }
+    <small>Independent interview demo · Fictional data only · v2.1.0</small>
   </div>`,
 })
 class Login {
@@ -123,6 +126,10 @@ class Login {
   }
 }
 const routes: Routes = [
+  {
+    path: "apply",
+    loadComponent: () => import("./apply").then((m) => m.Apply),
+  },
   { path: "", pathMatch: "full", component: Login, canActivate: [guard] },
   ...Object.keys(menus).map((path) => ({
     path,

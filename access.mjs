@@ -80,7 +80,7 @@ export function view(d, u) {
       ...base,
       groups,
       pipeline: [0, 1, 2, 3].map(
-        (s) => d.people.filter((p) => p.stage === s).length,
+        (s) => d.people.filter((p) => !p.closed && p.stage === s).length,
       ),
       pending: staff.reduce(
         (s, p) =>
@@ -102,10 +102,11 @@ export function view(d, u) {
       team: staff
         .filter(
           (p) =>
+            supervisor(p) === u.username &&
             p.team === (u.department || "Engineering") &&
             (!u.identity || p.i !== u.i),
         )
-        .map((p) => member(p, p.i)),
+        .map((p) => ({ ...member(p, p.i), checkins: p.checkins || {} })),
     };
   must(u.role === "employee");
   let p = d.people[u.i];
@@ -115,6 +116,9 @@ export function view(d, u) {
     ...base,
     person: {
       ...member(p, u.i),
+      reportingTo: supervisorName(d, p),
+      proofs: p.proofs || {},
+      done: p.done,
       pay: p.pay,
       reviews: p.reviews,
       inputs: Object.fromEntries(
@@ -142,7 +146,8 @@ export function apply(d, u, v) {
     active(p) &&
       p.start <= day &&
       (!manager ||
-        (p.team === (u.department || "Engineering") &&
+        ((u.username === "hr" || supervisor(p) === u.username) &&
+          p.team === (u.department || "Engineering") &&
           (!u.identity || i !== u.i))),
   );
   let page = 6,
@@ -342,4 +347,165 @@ export function apply(d, u, v) {
     msg: d.log[0],
     auto: manager || page === 5 ? 1 : 0,
   });
+}
+
+export const supervisor = (p) =>
+  p.lead ?? (p.team === "Engineering" ? "manager" : "hr");
+export function supervisorName(d, p) {
+  const key = supervisor(p);
+  if (key === "manager") return "Engineering manager";
+  if (key === "hr") return "HR Admin";
+  const lead = d.people[Number(key.slice(5)) - 1001];
+  return active(lead) &&
+    lead.team === p.team &&
+    lead.managerAccount === "Activated"
+    ? lead.name
+    : "Reassignment needed";
+}
+export const proofTypes = ["Identity", "Address"];
+export const proofText = (i, kind) =>
+  [
+    "HRMS DEMO ONLY",
+    id(i),
+    kind + " sample",
+    "Fictional record · not an identity document",
+  ].join("\n");
+function updateCheck(p, index, yes) {
+  p.done = p.done.filter((n) => n !== index);
+  if (yes) p.done.push(index);
+}
+export function workflow(d, users, u, v) {
+  const i = u.role === "employee" ? u.i : v.i,
+    p = d.people[i],
+    date = today();
+  must(Number.isInteger(i) && active(p));
+  let page = 1,
+    msg;
+  const notify = (message) => {
+    p.notices = [date + " · " + message, ...(p.notices || [])].slice(0, 30);
+  };
+  switch (v.action) {
+    case "lead": {
+      must(u.role === "hr");
+      const key = text(v.lead, 32);
+      if (key !== "hr" && key !== "manager") {
+        must(/^mgrfc\d+$/.test(key));
+        let a = users[key],
+          lead = d.people[a?.i];
+        must(
+          a?.role === "manager" &&
+            a.password &&
+            active(lead) &&
+            lead.start <= date &&
+            lead.team === p.team &&
+            a.department === p.team,
+          "Choose an active manager in this department",
+          400,
+        );
+        let current = a.i,
+          seen = new Set([i]);
+        while (Number.isInteger(current)) {
+          must(
+            !seen.has(current),
+            "Cannot create a circular reporting line",
+            400,
+          );
+          seen.add(current);
+          current = users[supervisor(d.people[current])]?.i;
+        }
+      } else if (key === "manager") must(p.team === "Engineering");
+      const before = supervisorName(d, p);
+      p.lead = key;
+      page = 14;
+      msg = "Reporting manager · " + before + " → " + supervisorName(d, p);
+      notify(msg);
+      break;
+    }
+    case "induction": {
+      must(u.role === "employee" && !p.done.includes(2));
+      updateCheck(p, 2, true);
+      msg = "Induction acknowledged";
+      break;
+    }
+    case "proof": {
+      must(u.role === "employee" && proofTypes.includes(v.kind));
+      must(
+        v.content === proofText(i, v.kind),
+        "Only the generated sample for this employee is accepted",
+        400,
+      );
+      p.proofs ??= {};
+      const old = p.proofs[v.kind];
+      must(!old || old.state === "Returned", "Already submitted", 409);
+      p.proofs[v.kind] = {
+        state: "Pending",
+        submitted: date,
+        content: v.content,
+        attempt: (old?.attempt || 0) + 1,
+      };
+      updateCheck(p, 0, false);
+      p.doc = "";
+      msg = v.kind + " sample submitted";
+      break;
+    }
+    case "reviewProof": {
+      must(
+        u.role === "hr" &&
+          proofTypes.includes(v.kind) &&
+          typeof v.approve === "boolean",
+      );
+      const proof = p.proofs?.[v.kind];
+      must(
+        proof?.state === "Pending" && proof.content === proofText(i, v.kind),
+        "No pending sample",
+        409,
+      );
+      Object.assign(proof, {
+        state: v.approve ? "Verified" : "Returned",
+        date,
+        reviewer: u.username,
+        reason: v.approve ? "" : text(v.reason, 160),
+      });
+      const complete = proofTypes.every(
+        (k) => p.proofs[k]?.state === "Verified",
+      );
+      updateCheck(p, 0, complete);
+      p.doc = complete ? "DEMO-" + id(i) : "";
+      msg = v.kind + " sample · " + proof.state;
+      notify(msg + (proof.reason ? " · " + proof.reason : ""));
+      break;
+    }
+    case "feedback": {
+      must(
+        u.role === "manager" &&
+          supervisor(p) === u.username &&
+          p.team === (u.department || "Engineering") &&
+          (!u.identity || u.i !== i),
+      );
+      const n = v.day;
+      must(
+        [30, 60, 90].includes(n) &&
+          Date.parse(date) >= Date.parse(p.start) + (n - 1) * 86400000,
+        "Check-in is not due",
+        400,
+      );
+      p.checkins ??= {};
+      must(!p.checkins[n], "Already submitted", 409);
+      must([1, 2, 3, 4, 5].includes(v.rating), "Choose a rating", 400);
+      p.checkins[n] = {
+        date,
+        rating: v.rating,
+        feedback: text(v.feedback, 400),
+        by: u.username,
+      };
+      if (n === 30) updateCheck(p, 4, true);
+      page = 8;
+      msg = "Day " + n + " check-in submitted by " + u.username;
+      break;
+    }
+    default:
+      must(false);
+  }
+  d.log.unshift(p.name + " · " + msg);
+  d.events.unshift({ month: date.slice(0, 7), page, msg: d.log[0], auto: 1 });
 }

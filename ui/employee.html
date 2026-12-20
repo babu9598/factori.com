@@ -16,6 +16,12 @@
   }
 </div>
 @if (!t) {
+  @if (!p.done.includes(0) || !p.done.includes(2) || !p.done.includes(3)) {
+    <section class="row">
+      <b>Complete your joining checklist</b
+      ><button (click)="s.go(7)">Review onboarding</button>
+    </section>
+  }
   <stat-strip
     [items]="[
       ['Attendance', p.records[today] || 'No record'],
@@ -30,8 +36,7 @@
     <div>
       <section>
         <h2>Attendance today</h2>
-        <span class="time">{{ clock() }}</span
-        >　IST
+        <span class="time">{{ clock() }}</span>　IST
         <div class="row rule">
           @if (punch) {
             In {{ time(punch.start) }}
@@ -62,6 +67,14 @@
         <div class="row">
           <h2>{{ t ? "Attendance calendar" : "Last 7 days" }}</h2>
           @if (!t) {
+            @if (
+              !p.done.includes(0) || !p.done.includes(2) || !p.done.includes(3)
+            ) {
+              <section class="row">
+                <b>Complete your joining checklist</b
+                ><button (click)="s.go(7)">Review onboarding</button>
+              </section>
+            }
             <button (click)="s.go(1)">Calendar</button>
           }
         </div>
@@ -93,6 +106,14 @@
         >
       </section>
       @if (!t) {
+        @if (
+          !p.done.includes(0) || !p.done.includes(2) || !p.done.includes(3)
+        ) {
+          <section class="row">
+            <b>Complete your joining checklist</b
+            ><button (click)="s.go(7)">Review onboarding</button>
+          </section>
+        }
         <section>
           <div class="row">
             <h2>My learning</h2>
@@ -227,6 +248,68 @@
     </section>
   </div>
 }
+@if (t === 7) {
+  <section>
+    <h2>Joining checklist</h2>
+    <p>Reporting manager · {{ p.reportingTo }}</p>
+    @for (
+      l of [
+        "KYC review",
+        "Account activation",
+        "Induction & NDA",
+        "Role training",
+        "Day 30 review",
+      ];
+      track l
+    ) {
+      <div class="row rule">
+        {{ l }}
+        <span class="badge">{{
+          p.done.includes($index) ? "Complete" : "Pending"
+        }}</span>
+      </div>
+    }
+    <div class="buttons">
+      <button (click)="s.go(5)">Open letters</button
+      ><button (click)="s.go(3)">Role training</button>
+      @if (!p.done.includes(2)) {
+        <button class="primary" (click)="induction()">
+          Complete induction
+        </button>
+      }
+    </div>
+  </section>
+  <section>
+    <h2>Document review</h2>
+    <p>
+      Use only the sample text files generated below. Never enter real identity
+      or address details. HR reviews these fictional submissions.
+    </p>
+    @for (kind of kinds; track kind) {
+      @let proof = p.proofs[kind];
+      <div class="row rule">
+        <div>
+          <b>{{ kind }} proof</b>
+          <p>{{ proof?.state || "Awaiting upload" }} {{ proof?.reason }}</p>
+        </div>
+        @if (!proof || proof.state === "Returned") {
+          <div class="buttons">
+            <button (click)="getSample(kind)">
+              Download {{ kind }} sample
+            </button>
+            <label
+              >Upload {{ kind }} sample<input
+                type="file"
+                accept=".txt"
+                #input
+                (change)="upload(input, kind)"
+            /></label>
+          </div>
+        }
+      </div>
+    }
+  </section>
+}
 @if (t === 5) {
   <div class="split">
     <section>
@@ -237,10 +320,7 @@
           ["Username", s.me().username],
           ["Department", p.team],
           ["Joining date", p.start],
-          [
-            "Reporting line",
-            p.team === "Engineering" ? "Engineering manager" : "HR Admin",
-          ],
+          ["Reporting line", p.reportingTo],
         ];
         track $index
       ) {

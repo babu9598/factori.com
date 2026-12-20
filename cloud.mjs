@@ -13,6 +13,8 @@ import {
   id,
   view,
   apply,
+  workflow,
+  today,
 } from "./access.mjs";
 const read = (f) => readFileSync(new URL(f, import.meta.url), "utf8");
 const shell = read("ui/index.html");
@@ -90,8 +92,9 @@ export function createApp(collection, accounts, domain, local = false) {
       u = null;
     }
     try {
-      if (url === "/healthz") return send(200, { up: true, version: "2.0.0" });
+      if (url === "/healthz") return send(200, { up: true, version: "2.1.0" });
       const path = url.split("?")[0];
+      if (method === "GET" && path === "/apply") return html(shell);
       if (method === "GET" && assets.has(path)) {
         res.writeHead(200, {
           "Content-Type": path.endsWith(".css")
@@ -128,6 +131,113 @@ export function createApp(collection, accounts, domain, local = false) {
         }
         must(v && typeof v === "object", "Invalid request", 400);
       }
+
+      if (method === "POST" && url === "/api/candidate") {
+        const row = await readRow(),
+          d = row.data;
+        const jobs = {
+          "Angular Developer": ["Angular", "TypeScript", "RxJS", "Git"],
+          "Full Stack Developer": ["React", "Node.js", "SQL", "Git"],
+          "HR Executive": ["Recruitment", "Excel", "Payroll", "Onboarding"],
+        };
+        if (v.action === "apply") {
+          const ip =
+            "apply:" +
+            String(req.headers["x-forwarded-for"] || req.socket.remoteAddress)
+              .split(",")
+              .at(-1)
+              .trim();
+          const old = attempts.get(ip),
+            entry =
+              old?.until > Date.now()
+                ? old
+                : { until: Date.now() + 60000, n: 0 };
+          attempts.set(ip, entry);
+          must(
+            ++entry.n <= 6 &&
+              d.people.filter((p) => p.application && p.stage < 4 && !p.closed)
+                .length < 100,
+            "Demo application limit reached",
+            429,
+          );
+          must(
+            typeof v.role === "string" &&
+              Object.hasOwn(jobs, v.role) &&
+              typeof v.name === "string" &&
+              /^[\p{L} .'-]{2,60}$/u.test(v.name.trim()) &&
+              typeof v.cv === "string" &&
+              v.cv.trim() &&
+              v.cv.length <= 2500 &&
+              v.sample === true,
+            "Use a fictional name, role and sample résumé",
+            400,
+          );
+          const code = token(),
+            p = {
+              name: v.name.trim(),
+              role: v.role,
+              cv: v.cv.trim(),
+              stage: 0,
+              done: [],
+              application: digest(code),
+              expires: Date.now() + 30 * 86400000,
+            };
+          d.people.push(p);
+          d.log.unshift("Application received · " + p.name);
+          d.events.unshift({
+            month: today().slice(0, 7),
+            page: 0,
+            msg: d.log[0],
+            auto: 1,
+          });
+          await write(row);
+          return send(200, { code });
+        }
+        must(typeof v.code === "string" && /^[a-f0-9]{64}$/.test(v.code));
+        const p = d.people.find(
+          (a) => a.application === digest(v.code) && a.expires > Date.now(),
+        );
+        must(p, "Application link invalid or expired", 403);
+        if (v.action !== "status") {
+          must(!p.closed);
+          if (v.action === "confirm") {
+            must(
+              p.stage === 2 && p.date === v.date && !p.confirmed,
+              "Refresh your interview details",
+              409,
+            );
+            p.confirmed = true;
+          } else {
+            must(
+              ["accept", "decline"].includes(v.action) &&
+                p.stage === 3 &&
+                p.released &&
+                p.start === v.start &&
+                p.pay === v.pay &&
+                !p.decision,
+              "Refresh your offer",
+              409,
+            );
+            p.decision = v.action === "accept" ? "Accepted" : "Declined";
+            if (p.decision === "Declined") p.closed = true;
+          }
+          d.log.unshift(p.name + " · " + (p.decision || "Interview confirmed"));
+          await write(row);
+        }
+        return send(200, {
+          name: p.name,
+          role: p.role,
+          stage: p.stage,
+          closed: p.closed,
+          confirmed: p.confirmed,
+          date: p.stage === 2 ? p.date : undefined,
+          decision: p.decision,
+          ...(p.stage === 3 && p.released
+            ? { start: p.start, pay: p.pay }
+            : {}),
+        });
+      }
+
       if (method === "POST" && url === "/api/logout") {
         sessions.delete(sid);
         cookie("", 0);
@@ -177,6 +287,10 @@ export function createApp(collection, accounts, domain, local = false) {
           row.data.people[a.i][
             a.role === "manager" ? "managerAccount" : "account"
           ] = "Activated";
+          if (a.role !== "manager") {
+            const person = row.data.people[a.i];
+            person.done = [...new Set([...person.done, 1])];
+          }
           await write(row);
         } else {
           const correct = await verify(
@@ -237,6 +351,21 @@ export function createApp(collection, accounts, domain, local = false) {
           "Account unavailable",
           401,
         );
+      if (url === "/api/people" && method === "POST") {
+        must(
+          v.revision === row.revision,
+          "Records changed. Refresh before continuing.",
+          409,
+        );
+        workflow(row.data, row.users, u, v);
+        await write(row);
+        return send(
+          200,
+          u.role === "hr"
+            ? { revision: row.revision, data: row.data }
+            : { ...view(row.data, u), revision: row.revision },
+        );
+      }
       if (url === "/api/workspace" && method === "GET")
         return send(200, { revision: row.revision, data: row.data });
       if (url === "/api/workspace" && method === "PUT") {
@@ -266,7 +395,67 @@ export function createApp(collection, accounts, domain, local = false) {
         }
         d.people.forEach((p, i) => {
           const old = row.data.people[i];
+          if (old?.application) {
+            must(
+              p.stage === old.stage || p.stage === old.stage + 1,
+              "Complete each hiring step in order",
+              409,
+            );
+            must(
+              p.name === old.name && p.role === old.role && p.cv === old.cv,
+              "Application details are locked",
+              409,
+            );
+            if (old.stage === 3 && old.released)
+              must(
+                old.start === p.start && old.pay === p.pay && p.released,
+                "Released offer cannot be edited",
+                409,
+              );
+            if (old.stage === 2 && p.stage === 3)
+              must(
+                p.date === old.date &&
+                  p.feedback?.trim() &&
+                  p.start >= p.date.slice(0, 10) &&
+                  Number(p.pay) > 0,
+                "Review interview details",
+                400,
+              );
+            if (old.stage < 3) p.released = false;
+            for (const k of ["application", "expires", "decision", "confirmed"])
+              p[k] = old[k];
+            if (old.stage !== 4 && p.stage === 4)
+              must(
+                old.stage === 3 && old.decision === "Accepted",
+                "Wait for offer acceptance",
+                409,
+              );
+            if (old.stage === 2 && p.stage === 3)
+              must(old.confirmed, "Wait for interview confirmation", 409);
+            if (old.closed)
+              must(p.stage === old.stage, "Application is closed", 409);
+          }
+          if (p.stage === 2 && (old?.stage !== 2 || p.date !== old.date)) {
+            const start = Date.parse(p.date + ":00+05:30");
+            must(
+              Number.isFinite(start) &&
+                !d.people.some(
+                  (other, j) =>
+                    j !== i &&
+                    other.stage === 2 &&
+                    !other.closed &&
+                    Math.abs(start - Date.parse(other.date + ":00+05:30")) <
+                      1800000,
+                ),
+              "Interview slot unavailable. Choose another 30-minute slot.",
+              409,
+            );
+            p.confirmed = false;
+          }
           if (active(old) && p.name === old.name) {
+            p.doc = old.doc;
+            p.done = old.done;
+            for (const k of ["lead", "proofs", "checkins"]) p[k] = old[k];
             for (const field of [
               "modules",
               "score",
@@ -291,6 +480,10 @@ export function createApp(collection, accounts, domain, local = false) {
               403,
             );
           } else if (active(p)) {
+            for (const k of ["lead", "proofs", "checkins"]) delete p[k];
+            p.done = [];
+            p.doc = "";
+            p.lead = "hr";
             delete p.modules;
             delete p.managerAccount;
             delete p.score;
@@ -302,6 +495,14 @@ export function createApp(collection, accounts, domain, local = false) {
             p.account = "Awaiting activation";
           }
         });
+        for (const p of d.people) {
+          if (
+            p.lead?.startsWith("mgrfc") &&
+            (!row.users[p.lead]?.password ||
+              row.users[p.lead].department !== p.team)
+          )
+            p.lead = "hr";
+        }
         row.data = d;
         await write(row);
         return send(200, { revision: row.revision });

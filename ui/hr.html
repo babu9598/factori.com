@@ -8,7 +8,7 @@
           "Bengaluru · " + dateLabel(today()),
           "Screen applications and manage interviews and offers.",
           "Track joining documents and the first 30 days.",
-          "One-time sign-in links expire after 24 hours. Managers see their own department.",
+          "One-time sign-in links expire after 24 hours. Managers see assigned employees only.",
           "Assign lessons and knowledge checks. Employees complete them in Learning.",
           "Track submissions, scores and certificates.",
           "Record a day and review requests for " + m + ".",
@@ -36,6 +36,11 @@
         <option>Engineering</option>
         <option>People</option>
       </select>
+    }
+    @if (t === 1) {
+      <a href="/apply" target="_blank" rel="noopener"
+        >Open application page ↗</a
+      >
     }
     @if (t <= 1) {
       <button class="primary" (click)="add()">＋ Add candidate</button>
@@ -79,6 +84,20 @@
 </div>
 @switch (t) {
   @case (0) {
+    @if (setupDue) {
+      <section class="row">
+        <b
+          >{{ setupDue }} joining records need account activation or a
+          manager</b
+        ><button (click)="s.go(3)">Review accounts</button>
+      </section>
+    }
+    @if (pendingProofs) {
+      <section class="row">
+        <b>{{ pendingProofs }} KYC samples awaiting review</b
+        ><button (click)="s.go(2)">Review proofs</button>
+      </section>
+    }
     <stat-strip [items]="stats" [clickable]="true" (pick)="metric($event)" />
     <div class="split">
       <section>
@@ -206,6 +225,18 @@
     />
   }
   @case (2) {
+    <section class="row">
+      <div>
+        <h2>Joining documents</h2>
+        <p>Fictional proofs only. Both checks must pass for KYC completion.</p>
+      </div>
+      <b>{{ pendingProofs }} pending review</b>
+    </section>
+    <data-list
+      title="KYC verification"
+      [columns]="['Employee', 'Proof', 'Status', 'Submitted']"
+      [rows]="proofs"
+    />
     <data-list
       [people]="true"
       title="Joining checklist"
@@ -214,6 +245,12 @@
     />
   }
   @case (3) {
+    <data-list
+      title="Reporting managers"
+      [columns]="['Employee', 'ID', 'Department', 'Reports to']"
+      [rows]="reporting"
+      [people]="true"
+    />
     <data-list
       [people]="true"
       title="Access by department"
@@ -252,6 +289,22 @@
     />
   }
   @case (6) {
+    <section class="row">
+      <div>
+        <h2>Punch import</h2>
+        <p>
+          Use a fictional CSV with employeeId,date,in,out in IST. Example ·
+          FC1014,2026-12-12,09:30,18:00
+        </p>
+      </div>
+      <label
+        >Import attendance CSV<input
+          type="file"
+          accept=".csv"
+          #input
+          (change)="punches(input)"
+      /></label>
+    </section>
     <data-list
       title="Pending decisions"
       [columns]="['Name', 'Date', 'Request']"
@@ -264,6 +317,11 @@
     />
   }
   @case (7) {
+    <data-list
+      title="Attendance exceptions"
+      [columns]="['Employee', 'Date', 'Issue']"
+      [rows]="exceptions"
+    />
     <section class="row">
       <b>Total estimate · {{ money(total) }}</b
       ><small
@@ -286,6 +344,11 @@
     />
   }
   @case (8) {
+    <data-list
+      title="Probation check-ins"
+      [columns]="['Employee', 'Review', 'Due', 'Status', 'Rating']"
+      [rows]="milestones"
+    />
     <data-list
       title="Reviews"
       [columns]="['Employee', 'Goal', 'Achievement', 'Incentive']"

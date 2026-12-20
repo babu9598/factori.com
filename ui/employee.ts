@@ -12,6 +12,7 @@ import {
   money,
   dateLabel,
 } from "./state";
+import { kinds, download } from "./flows";
 import { Stats, courses } from "./shared";
 @Component({ imports: [Stats], templateUrl: "./employee.html" })
 export class Employee {
@@ -23,6 +24,44 @@ export class Employee {
   clock = toSignal(timer(0, 1000).pipe(map(() => this.time(Date.now()))));
   get p(): Row {
     return this.s.me().person;
+  }
+  kinds = kinds;
+  induction() {
+    this.s.ask(
+      "Employee induction",
+      [],
+      "Acknowledge induction",
+      () => this.s.workflow({ action: "induction" }),
+      "Read your appointment and confidentiality documents in Profile & letters. Use only fictional records, contact your reporting manager for work assignments and log daily attendance. This acknowledgement is for the demo only.",
+    );
+  }
+  sample(kind: string) {
+    return [
+      "HRMS DEMO ONLY",
+      this.p.id,
+      kind + " sample",
+      "Fictional record · not an identity document",
+    ].join("\n");
+  }
+  getSample(kind: string) {
+    download(this.p.id + "-" + kind + ".txt", this.sample(kind));
+  }
+  async upload(input: HTMLInputElement, kind: string) {
+    const f = input.files?.[0];
+    input.value = "";
+    if (!f) return;
+    if (f.size > 200 || (await f.text()) !== this.sample(kind))
+      return this.s.error.set(
+        "Use only the matching sample file. No document was sent.",
+      );
+    this.s.ask(
+      "Submit " + kind.toLowerCase() + " sample",
+      [],
+      "Submit for review",
+      () =>
+        this.s.workflow({ action: "proof", kind, content: this.sample(kind) }),
+      this.sample(kind),
+    );
   }
   get today() {
     return this.s.me().today;
