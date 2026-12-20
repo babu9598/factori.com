@@ -1068,7 +1068,7 @@ body:not(.inside){background:#f4f6fa}
   </header>
   <div id="error" role="alert"></div>
   <main id="root">Loading workspace…</main>
-  <footer>Independent interview demo · Fictional data only · v1.3.0</footer>
+  <footer>Independent interview demo · Fictional data only · v1.4.0</footer>
   <dialog id="pop"></dialog>
   <script>
     let me,
@@ -1188,7 +1188,7 @@ body:not(.inside){background:#f4f6fa}
       document.body.classList.remove("inside", "open");
       document.querySelector(".brand.top").innerHTML = logo;
       who.innerHTML = chip("People Operations");
-      let a = location.hash.match(/^#activate\/(fc\d+)\/([a-f0-9]{64})$/);
+      let a = location.hash.match(/^#activate\/((?:mgr)?fc\d+)\/([a-f0-9]{64})$/);
       root.innerHTML =
         '<div class=login><form id=auth><div class="brand signBrand">'+logo+'</div><h1>' +
         (a ? "Activate account" : "Sign in") +
@@ -1286,15 +1286,7 @@ body:not(.inside){background:#f4f6fa}
       };
       pop.showModal();
     }
-    function printout(t, body) {
-      modal(
-        t,
-        "<small>factori.com · Sample only</small><pre>" +
-          esc(body) +
-          "</pre>" +
-          btn("Print / Save PDF", "window.print()"),
-      );
-    }
+    function printout(t,body){paper(t,body,modal)}
     const shapes = {
       grid: "M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z",
       team: "M3 20v-2a5 5 0 0 1 5-5h2a5 5 0 0 1 5 5v2M9 3a3.5 3.5 0 1 1-.01 0M16 4a3 3 0 0 1 0 6M17 13q5 1 4 7",
@@ -1330,7 +1322,7 @@ body:not(.inside){background:#f4f6fa}
         ["Overview", "grid"],
         ["My team", "team"],
         ["Approvals", "day"],
-        ["Tasks & reports", "tasks"],
+        ["Tasks & reports", "tasks"],["Training","learn"],
       ],
       employee: [
         ["My day", "grid"],
@@ -1344,7 +1336,7 @@ body:not(.inside){background:#f4f6fa}
     };
     const roleLabel = {
       ceo: "Executive",
-      manager: "Engineering",
+      manager: "Manager",
       employee: "Employee",
     };
     const face = (n) =>
@@ -1414,7 +1406,7 @@ body:not(.inside){background:#f4f6fa}
       err.textContent = "";
       const links = menus[me.role],
         name =
-          me.person?.name ||
+          me.person?.name || me.managerName ||
           { manager: "Team manager", ceo: "Executive office" }[me.role];
       if (!links[tab]) tab = 0;
       document.body.classList.add("inside");
@@ -1603,6 +1595,8 @@ body:not(.inside){background:#f4f6fa}
     }
     let taskFilter = 0;
     function manager() {
+ if(tab===4)return pageHeading("Training","",btn("＋ Assign training","trainingForm(me.team,modal,act)","primary"))+panel("Training & results",me.team.map(p=>line("<b>"+esc(p.name)+"</b><p>"+esc(p.role)+" · Role induction</p>",p.score==null?chip(p.course?"Test pending":"Lesson pending"):chip(p.score+"%",p.score<100))+(p.modules||[]).map(m=>line("<b>"+esc(p.name)+" · "+esc(m.title)+"</b><p>Due "+m.due+"</p>",m.score==null?chip(m.course?"Test pending":"Lesson pending"):chip(m.score+"%",m.score<100))).join("")).join("")||empty)
+
       let requests = [],
         tasks = [],
         counts = [0, 0, 0],
@@ -1702,7 +1696,7 @@ body:not(.inside){background:#f4f6fa}
       );
       return (
         pageHeading(
-          ["Engineering overview", "My team", "Approvals", "Tasks & reports"][
+          [esc(me.department)+" overview", "My team", "Approvals", "Tasks & reports"][
             tab
           ],
           [
@@ -1972,10 +1966,13 @@ body:not(.inside){background:#f4f6fa}
       }
       if (tab === 2) return out + work;
       if (tab === 3) {
+        const assigned=(p.modules||[]).map((m,j)=>panel(esc(m.title),"<p>Due "+m.due+" · Assigned by "+esc(m.by)+"</p><div style='white-space:pre-wrap;overflow-wrap:anywhere'>"+esc(m.content)+"</div>"+
+ line("Lesson",m.course?chip(m.course):btn("Complete lesson","act({action:'study',module:"+j+"})","primary"))+
+ line(m.score==null?"Knowledge check":"Score · "+m.score+"%",m.score===100?btn("View certificate","certificate("+j+")"):m.course?btn(m.score==null?"Take test":"Retry test","moduleQuiz("+j+")"):chip("Complete lesson first")))).reverse().join("")
         let l = p.lesson;
         return (
           out +
-          panel(
+          assigned + panel(
             esc(l[0]),
             "<p>" +
               esc(l[1]) +
@@ -2106,12 +2103,16 @@ body:not(.inside){background:#f4f6fa}
       let l = me.person.letters[i];
       printout(l.title, l.body);
     }
-    function certificate() {
-      let p = me.person;
-      printout(
-        "Certificate of completion",
-        p.name + " · " + p.id + "\n" + p.lesson[0] + " · Score 100%",
-      );
+    function moduleQuiz(j){
+ const m=me.person.modules[j]
+ modal(m.title,"<label>"+esc(m.question)+'<select name=answer required><option value="">Choose an answer</option>'+m.options.map((x,k)=>'<option value="'+(k+1)+'">'+esc(x)+'</option>').join("")+"</select></label>","Submit",async v=>{
+ await act({action:"assess",module:j,answer:+v.answer})
+ if(!pop.open)modal("Score · "+me.person.modules[j].score+"%",me.person.modules[j].score===100?"Certificate ready.":"Review the lesson and try again.")
+ })
+ }
+ function certificate(j=-1){
+ const p=me.person,m=p.modules?.[j]||p
+ if(m.score===100)award(p,m.title||p.lesson[0],m.exam||m.course,modal,j<0?"ROLE":"T"+(j+1))
     }
     function requestDay(correct) {
       modal(

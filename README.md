@@ -1,4 +1,11 @@
-# factori.com • People Operations v1.3.0
+# factori.com • People Operations v1.4.0
+
+## Hosted workflows in 1.4.0
+
+- HR → User accounts creates employee and manager links for hires. Each username has a separate sign-in. Share the single-use link privately within 24 hours. Managers see their department excluding themselves. The built-in manager covers Engineering.
+- HR or manager → Training → Assign training adds a lesson, deadline and one-question check. Employees complete these in Learning. A failed check allows a retry. Role induction remains a separate two-question assessment. The overview certification count measures role induction.
+- HR → Assessments tracks submissions. Passing certificates and HR letters support Print / Save PDF. Use A4 with browser headers and footers off.
+- Employees submit their own task reports. HR and managers review progress. Refresh between sessions to load new records.
 
 ## Dashboard update
 
@@ -12,7 +19,7 @@ Independent interview demo. Use fictional data only. The hosted Node.js applicat
 | --- | --- |
 | ceo | Read-only headcount, monthly CTC estimates, pipeline, certifications and automation |
 | hr | Full people operations, onboarding, letters, leave and payroll inputs |
-| manager | Engineering team attendance, approvals and task assignment |
+| manager | Engineering team attendance, approvals and task and training assignment |
 | employee | Leela Das, personal attendance, reports, training, reviews, estimated pay and letters |
 
 ## Walkthrough

@@ -33,6 +33,8 @@ export const member = (p, i) => ({
   start: p.start,
   records: p.records,
   work: p.work,
+  exam: p.exam,
+  modules: (p.modules || []).map(({ key, ...m }) => m),
   score: p.score,
   course: p.course,
   punches: p.punches || {},
@@ -95,8 +97,14 @@ export function view(d, u) {
   if (u.role === "manager")
     return {
       ...base,
+      department: u.department || "Engineering",
+      managerName: u.identity ? d.people[u.i].name : null,
       team: staff
-        .filter((p) => p.team === "Engineering")
+        .filter(
+          (p) =>
+            p.team === (u.department || "Engineering") &&
+            (!u.identity || p.i !== u.i),
+        )
         .map((p) => member(p, p.i)),
     };
   must(u.role === "employee");
@@ -130,13 +138,44 @@ export function apply(d, u, v) {
     i = manager ? v.i : u.i;
   must(Number.isInteger(i) && ["employee", "manager"].includes(u.role));
   const p = d.people[i];
-  must(active(p) && p.start <= day && (!manager || p.team === "Engineering"));
+  must(
+    active(p) &&
+      p.start <= day &&
+      (!manager ||
+        (p.team === (u.department || "Engineering") &&
+          (!u.identity || i !== u.i))),
+  );
   let page = 6,
     msg = "";
   const notice = (s) => {
     p.notices = [day + " · " + s, ...(p.notices || [])].slice(0, 30);
   };
-  if (manager) {
+  if (v.action === "train") {
+    must(manager);
+    const due = date(v.due);
+    must(
+      due >= day && ["1", "2"].includes(v.key),
+      "Check deadline and answer",
+      400,
+    );
+    const title = text(v.title, 100),
+      options = [text(v.a, 100), text(v.b, 100)];
+    must(options[0] !== options[1], "Provide two different choices", 400);
+    p.modules ??= [];
+    p.modules.push({
+      title,
+      due,
+      content: text(v.content, 900),
+      question: text(v.question, 200),
+      options,
+      key: +v.key,
+      assigned: day,
+      by: u.username,
+    });
+    page = 4;
+    msg = "New training · " + title + " · Due " + due;
+    notice(msg);
+  } else if (manager) {
     if (v.action === "assign") {
       let title = text(v.title, 120),
         due = date(v.due);
@@ -242,7 +281,33 @@ export function apply(d, u, v) {
         msg = "Task update · " + w.title;
         break;
       }
+      case "study":
+      case "assess": {
+        must(Number.isInteger(v.module));
+        const m = p.modules?.[v.module];
+        must(m && m.score !== 100, "Assignment unavailable", 409);
+        if (v.action === "study") {
+          must(!m.course, "Already completed", 409);
+          m.course = day;
+          page = 4;
+          msg = "Lesson completed · " + m.title;
+        } else {
+          must(
+            m.course && [1, 2].includes(v.answer),
+            "Complete the lesson and select an answer",
+            400,
+          );
+          m.score = v.answer === m.key ? 100 : 0;
+          m.exam = day;
+          m.attempts = (m.attempts || 0) + 1;
+          page = 5;
+          msg = m.title + " · " + m.score + "%";
+          notice(msg);
+        }
+        break;
+      }
       case "learn":
+        must(!p.course, "Lesson already completed", 409);
         p.course = day;
         p.done = [...new Set([...p.done, 3])];
         page = 4;
@@ -250,7 +315,8 @@ export function apply(d, u, v) {
         break;
       case "quiz": {
         must(
-          p.course &&
+          p.score !== 100 &&
+            p.course &&
             Array.isArray(v.answers) &&
             v.answers.length === 2 &&
             v.answers.every((a) => [1, 2].includes(a)),

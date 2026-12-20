@@ -15,11 +15,15 @@ import {
   apply,
 } from "./access.mjs";
 const read = (f) => readFileSync(new URL(f, import.meta.url), "utf8");
-const portal = read("portal.html");
+const shared = read("documents.js");
+const portal = read("portal.html").replace(
+  "</script>",
+  () => shared + "</script>",
+);
 const hr = read("index.html")
   .replace("<!-- mode -->", '<meta name="storage" content="atlas">')
   .replaceAll("Local SQLite", "MongoDB Atlas")
-  .replaceAll("v1.0.0", "v1.3.0")
+  .replaceAll("v1.0.0", "v1.4.0")
   .replace(
     '<span class="avatar">BP</span>',
     '<b>HR Admin</b><button onclick="logoutHR()">Sign out</button>',
@@ -42,7 +46,7 @@ const hr = read("index.html")
   )
   .replace(
     'p.account = p.done.includes(1) ? "Demo account ready" : "Pending";',
-    'if(p.account!=="Activated")p.account="Awaiting activation";',
+    'if(!["Activated","Invited"].includes(p.account))p.account="Awaiting activation";',
   )
   .replace(
     'let month = "2026-12",',
@@ -56,7 +60,7 @@ const hr = read("index.html")
     "shift(p.start, 29) +",
     'shift(p.start, 29) + " · FC"+(1001+i)+"</p>"+btn("Create activation link","invite("+i+")")+"<p>" +',
   )
-  .replace("</script>", read("hr-addon.js") + "</script>");
+  .replace("</script>", () => shared + read("hr-addon.js") + "</script>");
 const roles = ["ceo", "hr", "manager", "employee"];
 export function createApp(collection, accounts, domain, local = false) {
   must(roles.every((r) => /^[a-f0-9]{64}:[a-f0-9]{64}$/.test(accounts[r])));
@@ -126,7 +130,7 @@ export function createApp(collection, accounts, domain, local = false) {
       u = null;
     }
     try {
-      if (url === "/healthz") return send(200, { up: true, version: "1.3.0" });
+      if (url === "/healthz") return send(200, { up: true, version: "1.4.0" });
       if (method === "GET" && url === "/") return html(portal);
       if (method === "GET" && url === "/hr") {
         if (u?.role === "hr") return html(hr);
@@ -185,7 +189,9 @@ export function createApp(collection, accounts, domain, local = false) {
           401,
         );
         const row = await readRow();
-        let a = /^fc\d{4,}$/.test(username) ? row.users[username] : null;
+        let a = /^(?:mgr)?fc\d{4,}$/.test(username)
+          ? row.users[username]
+          : null;
         if (url === "/api/activate") {
           must(
             a?.invite &&
@@ -200,7 +206,9 @@ export function createApp(collection, accounts, domain, local = false) {
           a.password = await hash(v.password);
           delete a.invite;
           delete a.expires;
-          row.data.people[a.i].account = "Activated";
+          row.data.people[a.i][
+            a.role === "manager" ? "managerAccount" : "account"
+          ] = "Activated";
           await write(row);
         } else {
           const correct = await verify(
@@ -213,9 +221,16 @@ export function createApp(collection, accounts, domain, local = false) {
             401,
           );
         }
-        const role = known ? username : "employee",
+        const role = known ? username : a.role || "employee",
           i = known ? 13 : a.i;
-        if (role === "employee")
+        if (role === "manager" && !known)
+          must(
+            row.data.people[i]?.start <=
+              new Date(Date.now() + 19800000).toISOString().slice(0, 10),
+            "Manager start date pending",
+            403,
+          );
+        if (role === "employee" || !known)
           must(
             active(row.data.people[i]) &&
               (!known || row.data.people[i].name === "Leela Das"),
@@ -228,6 +243,7 @@ export function createApp(collection, accounts, domain, local = false) {
           username,
           role,
           i,
+          department: a?.department,
           identity: a?.password,
           until: now + 8 * 3600000,
         });
@@ -239,12 +255,15 @@ export function createApp(collection, accounts, domain, local = false) {
       if (u.role === "hr" && url === "/api/me")
         return send(200, { role: "hr" });
       const row = await readRow();
-      if (u.role === "employee")
+      if (u.role === "employee" || u.identity)
         must(
           u.username === "employee"
             ? row.data.people[13]?.name === "Leela Das"
             : row.users[u.username]?.password === u.identity &&
-                row.users[u.username]?.i === u.i,
+                row.users[u.username]?.i === u.i &&
+                active(row.data.people[u.i]) &&
+                (u.role !== "manager" ||
+                  row.data.people[u.i].team === u.department),
           "Account unavailable",
           401,
         );
@@ -252,6 +271,12 @@ export function createApp(collection, accounts, domain, local = false) {
         return send(200, { revision: row.revision, data: row.data });
       if (url === "/api/workspace" && method === "PUT") {
         must(v.revision === row.revision, "Refresh HR workspace", 409);
+        if(v.reset===true){
+          row.data=fresh()
+          row.users={}
+          await write(row)
+          return send(200,{revision:row.revision})
+        }
         const d = v.data;
         must(
           ["people", "log", "letters", "events"].every((k) =>
@@ -270,6 +295,38 @@ export function createApp(collection, accounts, domain, local = false) {
             delete row.users[k];
         }
         d.people.forEach((p, i) => {
+          const old = row.data.people[i];
+          if (active(old) && p.name === old.name) {
+            for (const field of [
+              "modules",
+              "score",
+              "course",
+              "exam",
+              "managerAccount",
+            ])
+              p[field] = old[field];
+            if (p.team !== old.team) {
+              delete row.users["mgr" + id(i).toLowerCase()];
+              delete p.managerAccount;
+            }
+            must(
+              p.work.length >= old.work.length &&
+                old.work.every(
+                  (w, j) => JSON.stringify(w) === JSON.stringify(p.work[j]),
+                ) &&
+                p.work
+                  .slice(old.work.length)
+                  .every((w) => w.done === false && w.reports.length === 0),
+              "Reports belong to employees",
+              403,
+            );
+          } else if (active(p)) {
+            delete p.modules;
+            delete p.managerAccount;
+            delete p.score;
+            delete p.exam;
+            p.course = false;
+          }
           if (active(p) && !active(row.data.people[i]) && i !== 13) {
             row.users[id(i).toLowerCase()] = { i };
             p.account = "Awaiting activation";
@@ -284,22 +341,52 @@ export function createApp(collection, accounts, domain, local = false) {
           u.role === "hr" &&
             Number.isInteger(v.i) &&
             active(row.data.people[v.i]) &&
-            v.i !== 13,
+            (v.i !== 13 || v.role === "manager"),
         );
         must(row.revision === v.revision, "Reload HR before inviting", 409);
-        const username = id(v.i).toLowerCase(),
+        const role = v.role ?? "employee",
+          person = row.data.people[v.i];
+        must(["employee", "manager"].includes(role));
+        if (role === "manager")
+          must(
+            person.start <=
+              new Date(Date.now() + 19800000).toISOString().slice(0, 10),
+            "Create manager access on or after the start date",
+            400,
+          );
+        const username =
+            (role === "manager" ? "mgr" : "") + id(v.i).toLowerCase(),
           code = token();
         must(!row.users[username]?.password, "Already activated", 409);
         row.users[username] = {
+          role,
+          department: person.team,
           i: v.i,
           invite: digest(code),
           expires: Date.now() + 86400000,
         };
+        person[role === "manager" ? "managerAccount" : "account"] = "Invited";
         await write(row);
         return send(200, {
+          username,
           revision: row.revision,
           link: origin + "/#activate/" + username + "/" + code,
         });
+      }
+      if (url === "/api/train" && method === "POST") {
+        must(u.role === "hr" && v.action === "train");
+        must(v.revision === row.revision, "Refresh HR before assigning", 409);
+        apply(
+          row.data,
+          {
+            role: "manager",
+            username: "hr",
+            department: row.data.people[v.i]?.team,
+          },
+          v,
+        );
+        await write(row);
+        return send(200, { revision: row.revision, data: row.data });
       }
       if (url === "/api/action" && method === "POST") {
         must(["manager", "employee"].includes(u.role));

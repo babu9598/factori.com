@@ -3,7 +3,7 @@
   <meta charset="utf-8" /><meta
     name="viewport"
     content="width=device-width,initial-scale=1"
-  /><!-- mode --><title>factori.com · People Operations v1.3.0</title>
+  /><!-- mode --><title>factori.com · People Operations v1.4.0</title>
   <style>*{box-sizing:border-box}
 :root{--nav:224px;--ink:#112942;--muted:#64758a;--border:#dfe5ed;--blue:#1456c4;--paper:#f5f7fa;font:14px/1.5 "Segoe UI",system-ui,sans-serif;color:var(--ink);background:var(--paper);font-variant-numeric:tabular-nums}
 body{margin:0;padding-left:var(--nav)}
@@ -46,7 +46,7 @@ dialog{width:min(500px,93%);margin:auto;color:var(--ink);padding:24px;max-height
 .inboxRows{max-height:224px;overflow:auto;padding-right:4px}.directoryHead{margin:25px 0 12px}#records .list{margin-top:0}#records .scroll{max-height:510px}#records th{position:sticky;top:0;z-index:1}.head h2 small{font-weight:500}.wide{flex:1}
 @media(max-width:430px){.filters{gap:8px}.filters button{font-size:11.5px}.inboxRows{max-height:315px}.inboxRows .line>div:last-child{margin-left:0;width:100%;display:flex;align-items:center;justify-content:space-between}.searchbox{min-width:0}.trail{display:none}.summary button{padding:12px}.summary small{font-size:11px}.row input[type=date]{max-width:148px}}
 </style>
-<aside id="rail"><div class="brand">fact<svg viewBox="0 0 20 20" stroke="currentColor" fill="none"><circle cx="10" cy="10" r="9"/><ellipse cx="10" cy="10" rx="4.5" ry="9"/><path d="M1 10h18M3 5q7 3 14 0M3 15q7-3 14 0"/></svg>ri<em>.com</em><span>•</span></div><nav id="tabs" aria-label="HR pages"></nav><footer>Independent demo · v1.3.0</footer></aside>
+<aside id="rail"><div class="brand">fact<svg viewBox="0 0 20 20" stroke="currentColor" fill="none"><circle cx="10" cy="10" r="9"/><ellipse cx="10" cy="10" rx="4.5" ry="9"/><path d="M1 10h18M3 5q7 3 14 0M3 15q7-3 14 0"/></svg>ri<em>.com</em><span>•</span></div><nav id="tabs" aria-label="HR pages"></nav><footer>Independent demo · v1.4.0</footer></aside>
 <div id="shade" onclick="document.body.classList.remove('open')"></div>
 <header><button id="toggle" aria-label="Toggle sidebar" onclick="document.body.classList.toggle('open')"><svg class="icon" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M3 5h18M3 12h18M3 19h18"/></svg></button>
 <span class="trail">People operations &nbsp; / &nbsp; <strong id="trail">Overview</strong></span>
@@ -65,7 +65,7 @@ dialog{width:min(500px,93%);margin:auto;color:var(--ink);padding:24px;max-height
         "Verify joining documents",
         "Provision company accounts",
         "Complete induction",
-        "Finish role training",
+        "Finish role training (employee)",
         "Hold day 30 review",
       ];
     const originalSeed = () => ({
@@ -259,6 +259,10 @@ dialog{width:min(500px,93%);margin:auto;color:var(--ink);padding:24px;max-height
         '<div class="foot row">Fictional records only · No external messages<button class="link end" onclick="resetDemo()">↻ Reset demo</button></div>';
       if (page !== 2) rows();
     }
+    function previewOffer(){
+ if(typeof paper!=="function")return window.print()
+ paper("Offer of employment",modal.querySelector(".note").textContent,show)
+ }
     function show(title, body, action, callback) {
       modal.innerHTML =
         "<div class=row><h2>" +
@@ -279,6 +283,7 @@ dialog{width:min(500px,93%);margin:auto;color:var(--ink);padding:24px;max-height
         "<p class=note>This removes all changes in this browser.</p>",
         "Reset demo",
         () => {
+          if(typeof restoreHosted==="function")return restoreHosted();
           data = seed();
           month = "2026-12";
           day = "2026-12-20";
@@ -380,7 +385,7 @@ dialog{width:min(500px,93%);margin:auto;color:var(--ink);padding:24px;max-height
             p.start +
             "\nAnnual CTC — ₹" +
             Number(p.pay).toLocaleString("en-IN") +
-            '\n\nPlease confirm your acceptance and joining date.\n\nPeople Operations</div><button type=button onclick="window.print()">Print / PDF</button> ',
+            '\n\nPlease confirm your acceptance and joining date.\n\nPeople Operations</div><button type=button onclick="previewOffer()">Print / PDF</button> ',
           "Simulate acceptance",
           () => next("Created 5 onboarding tasks for "),
         );
@@ -406,7 +411,7 @@ dialog{width:min(500px,93%);margin:auto;color:var(--ink);padding:24px;max-height
                 "<label class=check><input type=checkbox name=" +
                 j +
                 " " +
-                (p.done.includes(j) ? "checked" : "") +
+                (p.done.includes(j) ? "checked" : "") + (j===3?" disabled":"") +
                 ">" +
                 t +
                 "</label>",
@@ -419,6 +424,7 @@ dialog{width:min(500px,93%);margin:auto;color:var(--ink);padding:24px;max-height
           let provision = v[1] && !p.done.includes(1);
           p.doc = v.doc;
           delete v.doc;
+          if(p.done.includes(3))v[3]="on";
           p.done = Object.keys(v).map(Number);
           p.account = p.done.includes(1) ? "Demo account ready" : "Pending";
           save(
@@ -503,9 +509,9 @@ dialog{width:min(500px,93%);margin:auto;color:var(--ink);padding:24px;max-height
       "Letters & records",
       "Compliance",
       "Exits",
-      "Automation",
+      "Automation","User accounts",
     ];
-    const order = [3, 0, 1, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 2];
+    const order = [3, 0, 1, 14, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 2];
     const icons = [
       "M3 7h18v13H3z M8 7V4h8v3 M3 12h18",
       "M5 20v-3a5 5 0 0 1 10 0v3 M10 4a3 3 0 1 0 .1 0 M19 6v6m-3-3h6",
@@ -520,7 +526,7 @@ dialog{width:min(500px,93%);margin:auto;color:var(--ink);padding:24px;max-height
       "M5 3h10l4 4v14H5z M9 11h6 M9 15h6",
       "M12 2l8 4v6q0 6-8 10-8-4-8-10V6z M8 11l3 3 5-6",
       "M11 3H4v18h7 M9 12h12l-4-4 M21 12l-4 4",
-      "M14 2L4 14h7l-1 8 10-13h-7z",
+      "M14 2L4 14h7l-1 8 10-13h-7z","M3 20v-4a5 5 0 0 1 10 0v4M8 3a3 3 0 1 0 .1 0M16 9h6m-3-3v6",
     ];
     let month = "2026-12",
       day = "2026-12-20",
@@ -628,7 +634,7 @@ function dashboard(list,byMonth){
  for(const p of list){
  for(const [d,v] of byMonth(p))if(v.endsWith('requested')&&/^\d{4}-\d\d-\d\d$/.test(d))requests.push([d,line(face(p,p.i),'<small>'+esc(v.split(' ')[0])+' · '+pretty(d)+'</small> '+btn('Review',"reviewRequest("+p.i+",'"+d+"')"))])
  if(p.done.length<5)joins.push(line(face(p,p.i),'<small>'+p.done.length+' of 5 complete</small> '+btn('Checklist','openPerson('+p.i+')')))
- p.work.forEach((w,j)=>{if(!w.done)work.push([w.due,line('<b>'+esc(w.title)+'</b><p>'+esc(p.name)+'</p>',tag(pretty(w.due),w.due<day)+' '+btn('Update','report('+p.i+','+j+')'))])})
+ p.work.forEach((w,j)=>{if(!w.done)work.push([w.due,line('<b>'+esc(w.title)+'</b><p>'+esc(p.name)+'</p>',tag(pretty(w.due),w.due<day)+' '+btn('Reports','report('+p.i+','+j+')'))])})
  }
  const rate=list.filter(p=>p.score===100).length,late=work.filter(w=>w[0]<day).length
  const sorted=arr=>arr.sort((a,b)=>a[0].localeCompare(b[0])).map(x=>x[1])
@@ -736,6 +742,7 @@ function menu() {
       );
     }
     function printDoc(t, body) {
+ if(typeof paper==="function")return paper(t,body,show)
       show(
         t,
         "<small>factori.com · Independent sample · Not valid for official use</small><div class=note>" +
@@ -807,24 +814,18 @@ sub="Bengaluru · "+pretty(day,true)
 control='<select aria-label="Team view" onchange="team=this.value;directoryQuery=&quot;&quot;;render()">'+opts(['All teams','Engineering','People'],team)+'</select>'+checkDate+btn('＋ Add candidate','go(0);add()','primary')
 html=dashboard(list,byMonth)
       }
-      if (page === 4 || page === 5) {
-        sub =
-          "One short lesson and a two-question assessment for each role. Both answers must be correct.";
-        control = checkDate;
-        html = roster(
-          ["Programme", "Attendance", "Result", "Action"],
-          (p, i) => [
-            lessons[p.role][0],
-            p.course || "Not attended",
-            p.score == null ? "Pending" : tag(p.score + "%", p.score < 100),
-            page === 4 || !p.course
-              ? btn("Open lesson", "learn(" + i + ")")
-              : p.score === 100
-                ? btn("Certificate", "cert(" + i + ")")
-                : btn("Start test", "test(" + i + ")"),
-          ],
-        );
-      }
+      if(page===14){
+ sub="Create a private sign-in link. Managers can access their own department."
+ html=typeof accountList==="function"?accountList(all):"<p>Account creation is available in the hosted portal.</p>"
+}
+if(page===4||page===5){
+ sub=page===4?"Assign a lesson and knowledge check. Employees complete them in Learning.":"Track employee submissions, scores and certificates."
+ control=typeof trainingForm==="function"?btn("＋ Assign training","newTraining()","primary"):checkDate
+ html=table(["Employee","Programme",page===4?"Due":"Submitted","Lesson","Assessment",""],active.flatMap(p=>[...(p.modules||[]).map((m,j)=>({...m,j})).reverse(),{title:lessons[p.role][0],course:p.course,score:p.score,exam:p.exam,j:-1}].map(m=>[
+ face(p,p.i),esc(m.title)+"<br><small>"+(m.j<0?"Role induction":"Assigned by "+esc(m.by))+"</small>",page===4?(m.due||"—"):(m.exam||"—"),m.course||"Pending",m.score==null?(m.course?"Awaiting test":"Not started"):tag(m.score+"%",m.score<100),
+ m.score===100?btn("Certificate","cert("+p.i+","+m.j+")"):btn("View details","details("+p.i+","+m.j+")")
+ ])))
+}
       if (page === 6) {
         control = checkDate + btn("Export CSV", "timeCSV()");
         sub =
@@ -925,7 +926,7 @@ html=dashboard(list,byMonth)
               tag(w.due, !w.done && w.due < day),
               esc(w.reports.at(-1) || "No report"),
               btn(
-                w.done ? "Completed" : "Update",
+                w.done ? "Completed" : "Reports",
                 "report(" + p.i + "," + j + ")",
               ),
             ]),
@@ -1107,70 +1108,16 @@ html=dashboard(list,byMonth)
         ],
       ],
     };
-    function learn(i) {
-      let p = person(i),
-        l = lessons[p.role];
-      show(
-        l[0],
-        "<p>" + esc(p.name) + "</p><div class=note>" + l[1] + "</div>",
-        "Record attendance & completion",
-        () => {
-          p.course = day;
-          p.done = [...new Set([...p.done, 3])];
-          save("Training completed by " + p.name, 1);
-          go(5);
-        },
-      );
-    }
-    function test(i) {
-      let p = person(i),
-        l = lessons[p.role];
-      show(
-        l[0],
-        l
-          .slice(2)
-          .map(
-            ([q, a, b], j) =>
-              "<label>" +
-              q +
-              "<select required name=q" +
-              j +
-              '><option value="">Choose</option>' +
-              opts([a, b]) +
-              "</select></label>",
-          )
-          .join(""),
-        "Score test",
-        (v) => {
-          let k = p.role === "Angular Developer" ? 2 : 1;
-          p.score =
-            50 * (Number(v.q0 === l[2][k]) + Number(v.q1 === l[3][3 - k]));
-          p.exam = day;
-          save(p.name + " scored " + p.score + "%", 1);
-          if (p.score === 100) cert(i);
-          else
-            show(
-              "Score · " + p.score + "%",
-              "<p>Review the lesson and retry.</p>",
-            );
-        },
-      );
-    }
-    function cert(i) {
-      let p = person(i);
-      printDoc(
-        "Certificate of completion",
-        p.name +
-          "\n" +
-          p.role +
-          "\n\n" +
-          lessons[p.role][0] +
-          "\nScore 100% · " +
-          (p.exam || p.course) +
-          "\nRecord FC-" +
-          (i + 101),
-      );
-    }
+function details(i,j){
+ const p=person(i),m=p.modules?.[j]
+ show(m?.title||lessons[p.role][0],"<p>"+esc(p.name)+"</p><div class=note>"+esc(m?.content||lessons[p.role][1])+"</div><p>"+((m||p).course?"Lesson completed · "+(m||p).course:"Lesson pending")+"</p><p>"+((m||p).score==null?"No submission yet":"Last score · "+(m||p).score+"%")+"</p>")
+}
+function cert(i,j=-1){
+ const p=person(i),m=p.modules?.[j]||p
+ if(m.score!==100)return
+ if(typeof award==="function")return award({...p,id:"FC"+(1001+i)},m.title||lessons[p.role][0],m.exam||m.course,show,j<0?"ROLE":"T"+(j+1))
+ printDoc("Certificate of completion",p.name+" · "+lessons[p.role][0])
+}
     function timeForm(i) {
       let p = person(i);
       show(
@@ -1305,7 +1252,7 @@ html=dashboard(list,byMonth)
           field("Deadline", "due", day, "date"),
         "Assign",
         (v) => {
-          person(v.id).work.push({ ...v, reports: [], done: false });
+          let owner=person(v.id);owner.notices=["New task · "+v.title,...(owner.notices||[])].slice(0,30);person(v.id).work.push({ ...v, reports: [], done: false });
           save("Assigned " + v.title + " to " + person(v.id).name);
         },
       );
@@ -1317,22 +1264,8 @@ html=dashboard(list,byMonth)
         "<div class=note>" +
           esc(w.reports.join("\n") || "No updates yet") +
           "</div>" +
-          field("Daily report", "note") +
-          pick(
-            "Status",
-            "status",
-            ["In progress", "Complete"],
-            w.done ? "Complete" : "",
-          ),
-        "Save report",
-        (v) => {
-          w.reports.push(day + " · " + v.note);
-          w.done = v.status === "Complete";
-          save(person(i).name + " · " + w.title + " · " + v.status);
-        },
-      );
+          "<p>"+(w.done?"Completed":"Open")+"</p>")
     }
-
     const types = [
       "Appointment",
       "Confirmation",

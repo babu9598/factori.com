@@ -149,6 +149,54 @@ try {
     (await me(await login(username, password))).person.name,
     "Sample Hire",
   );
+  const training = {
+    action: "train",
+    i: 13,
+    title: "Orientation",
+    due: today(),
+    content: "Read the handbook",
+    question: "What should you read?",
+    a: "Handbook",
+    b: "Newspaper",
+    key: "1",
+  };
+  await act(e, training, 403);
+  await act(m, { ...training, i: 14 }, 403);
+  await act(m, training);
+  assert.equal((await me(e)).person.modules[0].key, undefined);
+  await act(m, { action: "assess", module: 0, i: 13, answer: 1 }, 403);
+  await act(e, { action: "assess", module: 0, answer: 1 }, 400);
+  await act(e, { action: "study", module: 0 });
+  await act(e, { action: "assess", module: 0, answer: 2 });
+  assert.equal((await me(e)).person.modules[0].score, 0);
+  await act(e, { action: "assess", module: 0, answer: 1 });
+  assert.equal(
+    (await me(m)).team.find((x) => x.i === 13).modules[0].score,
+    100,
+  );
+  await request("/api/train", h, { ...training, revision: row.revision });
+  assert.equal((await me(e)).person.modules.length, 2);
+  const change = await read();
+  change.data.people[13].modules[1].score = 100;
+  await request("/api/workspace", h, change);
+  assert.equal((await me(e)).person.modules[1].score, undefined);
+  const inv = { role: "manager", i: 14, revision: row.revision };
+  await request("/api/invite", m, inv, 403);
+  const invite = await (await request("/api/invite", h, inv)).json();
+  const req = {
+    username: invite.username,
+    password: token(),
+    code: invite.link.split("/").at(-1),
+  };
+  await request("/api/activate", "", req);
+  const mgr = await login(req.username, req.password);
+  assert.equal((await me(mgr)).department, "People");
+  assert.ok(
+    (await me(mgr)).team.every((p) => p.team === "People" && p.i !== 14),
+  );
+  await act(mgr, training, 403);
+  await act(mgr, { ...training, i: 14 }, 403);
+  await act(mgr, { ...training, i: 17 });
   await request("/api/logout", e, {});
   await request("/api/me", e, null, 401);
   console.log(
