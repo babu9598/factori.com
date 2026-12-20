@@ -132,5 +132,23 @@ if (
   server.listen(Number(PORT || 10000), "0.0.0.0", () =>
     console.log("HR demo listening"),
   );
+  // Check the actual read and write path without changing any HR record.
+  async function checkStorage() {
+    const records = client.db("factori_hrms").collection("workspaces");
+    try {
+      await records.updateOne(
+        { _id: "demo" },
+        { $setOnInsert: { revision: 0, payload: "null" } },
+        { upsert: true }
+      );
+      const check = await records.findOne({ _id: "demo" }, { projection: { revision: 1 } });
+      if (!Number.isSafeInteger(check?.revision)) throw Error();
+      console.log("Atlas workspace read and upsert verified");
+    } catch (err) {
+      console.warn("Atlas check pending", err.code === 8000 ? "authentication" : err.code === 13 ? "permissions" : "connection or storage");
+      setTimeout(checkStorage, 60000).unref();
+    }
+  }
+  void checkStorage();
   process.on("SIGTERM", () => server.close(() => client.close()));
 }
