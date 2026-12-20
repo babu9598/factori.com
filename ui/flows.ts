@@ -50,7 +50,7 @@ export function assignManager(s: State, p: Row) {
       choices[a.name + " · " + a.id] = "mgr" + a.id.toLowerCase();
   const current = p.lead ?? (p.team === "Engineering" ? "manager" : "hr");
   s.ask(
-    "Assign manager",
+    current === "hr" ? "Assign manager" : "Change reporting manager",
     [
       select(
         "lead",

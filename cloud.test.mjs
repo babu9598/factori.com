@@ -224,11 +224,17 @@ try {
     assert.equal((await me(m)).team.find((p) => p.i === 13).proofs, undefined);
   }
   {
+    // Synthetic, text-only test fixtures for the two supported formats.
+    const pdfFile =
+      "JVBERi0xLjMKJZOMi54gUmVwb3J0TGFiIEdlbmVyYXRlZCBQREYgZG9jdW1lbnQgKG9wZW5zb3VyY2UpCjEgMCBvYmoKPDwKL0YxIDIgMCBSCj4+CmVuZG9iagoyIDAgb2JqCjw8Ci9CYXNlRm9udCAvSGVsdmV0aWNhIC9FbmNvZGluZyAvV2luQW5zaUVuY29kaW5nIC9OYW1lIC9GMSAvU3VidHlwZSAvVHlwZTEgL1R5cGUgL0ZvbnQKPj4KZW5kb2JqCjMgMCBvYmoKPDwKL0NvbnRlbnRzIDcgMCBSIC9NZWRpYUJveCBbIDAgMCA1OTUuMjc1NiA4NDEuODg5OCBdIC9QYXJlbnQgNiAwIFIgL1Jlc291cmNlcyA8PAovRm9udCAxIDAgUiAvUHJvY1NldCBbIC9QREYgL1RleHQgL0ltYWdlQiAvSW1hZ2VDIC9JbWFnZUkgXQo+PiAvUm90YXRlIDAgL1RyYW5zIDw8Cgo+PiAKICAvVHlwZSAvUGFnZQo+PgplbmRvYmoKNCAwIG9iago8PAovUGFnZU1vZGUgL1VzZU5vbmUgL1BhZ2VzIDYgMCBSIC9UeXBlIC9DYXRhbG9nCj4+CmVuZG9iago1IDAgb2JqCjw8Ci9BdXRob3IgKGFub255bW91cykgL0NyZWF0aW9uRGF0ZSAoRDoyMDI2MTIyMDE2MDAxNiswMCcwMCcpIC9DcmVhdG9yIChhbm9ueW1vdXMpIC9LZXl3b3JkcyAoKSAvTW9kRGF0ZSAoRDoyMDI2MTIyMDE2MDAxNiswMCcwMCcpIC9Qcm9kdWNlciAoUmVwb3J0TGFiIFBERiBMaWJyYXJ5IC0gXChvcGVuc291cmNlXCkpIAogIC9TdWJqZWN0ICh1bnNwZWNpZmllZCkgL1RpdGxlICh1bnRpdGxlZCkgL1RyYXBwZWQgL0ZhbHNlCj4+CmVuZG9iago2IDAgb2JqCjw8Ci9Db3VudCAxIC9LaWRzIFsgMyAwIFIgXSAvVHlwZSAvUGFnZXMKPj4KZW5kb2JqCjcgMCBvYmoKPDwKL0ZpbHRlciBbIC9BU0NJSTg1RGVjb2RlIC9GbGF0ZURlY29kZSBdIC9MZW5ndGggMTQyCj4+CnN0cmVhbQpHYXBRaDBFPUYsMFVcSDNUXHBOWVReUUtrP3RjPklQLDtXI1UxXjIzaWhQRU1fP0NXNEtJU2k2OmJXLjZPQl9xdVFkamY8ImRkYEVlPT9HZ2UwNSclImluOkpkW1w2IktvakgvZURURF5iXnBIMnBXTzgoVEYubDE5bmVaW0tiLGh0QDEkNj5IWnBOSX4+ZW5kc3RyZWFtCmVuZG9iagp4cmVmCjAgOAowMDAwMDAwMDAwIDY1NTM1IGYgCjAwMDAwMDAwNjEgMDAwMDAgbiAKMDAwMDAwMDA5MiAwMDAwMCBuIAowMDAwMDAwMTk5IDAwMDAwIG4gCjAwMDAwMDA0MDIgMDAwMDAgbiAKMDAwMDAwMDQ3MCAwMDAwMCBuIAowMDAwMDAwNzMxIDAwMDAwIG4gCjAwMDAwMDA3OTAgMDAwMDAgbiAKdHJhaWxlcgo8PAovSUQgCls8Y2E0YWZjYzgzNGMyYzFhNDFiZjRkYTc4NzQ2YzVkNzk+PGNhNGFmY2M4MzRjMmMxYTQxYmY0ZGE3ODc0NmM1ZDc5Pl0KJSBSZXBvcnRMYWIgZ2VuZXJhdGVkIFBERiBkb2N1bWVudCAtLSBkaWdlc3QgKG9wZW5zb3VyY2UpCgovSW5mbyA1IDAgUgovUm9vdCA0IDAgUgovU2l6ZSA4Cj4+CnN0YXJ0eHJlZgoxMDIyCiUlRU9GCg==";
+    const docxFile =
+      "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";
     const application = {
       action: "apply",
       name: "Demo Test",
       role: "Angular Developer",
-      cv: "Angular Git",
+      filename: "test.pdf",
+      file: pdfFile,
       sample: true,
     };
     const { code } = await (
@@ -239,6 +245,52 @@ try {
     ).json();
     assert.equal(check.stage, 0);
     assert.equal(check.cv, undefined);
+    assert.equal(check.resume, undefined);
+    const verifyFile = async (file) => {
+      const data = (await read()).data;
+      const index = data.people.length - 1;
+      const path = "/api/resume/" + index;
+      const person = data.people[index];
+      assert.equal(person.resume.score, 100);
+      assert.equal(person.resume.matched.length, 4);
+      assert.equal(person.resume.original, undefined);
+      await request(path + "/view", "", null, 401);
+      for (const user of [e, c, m])
+        for (const route of ["/view", "/download"])
+          await request(path + route, user, null, 403);
+      assert.match(
+        (await (await request(path + "/view", h)).json()).text,
+        /Demo Developer/,
+      );
+      const download = await request(path + "/download", h);
+      assert.match(download.headers.get("content-disposition"), /attachment/);
+      assert.equal(
+        Buffer.from(await download.arrayBuffer()).toString("base64"),
+        file,
+      );
+    };
+    await verifyFile(pdfFile);
+    await request("/api/candidate", "", application, 409);
+    await request("/api/candidate", "", {
+      ...application,
+      filename: "test.docx",
+      file: docxFile,
+    });
+    await verifyFile(docxFile);
+    await request("/api/candidate", "", { ...application, file: "YWJj" }, 400);
+    await request(
+      "/api/candidate",
+      "",
+      { ...application, filename: "resume.exe" },
+      400,
+    );
+    await request(
+      "/api/candidate",
+      "",
+      { ...application, file: Buffer.alloc(5242881).toString("base64") },
+      413,
+    );
+
     await request("/api/candidate", "", { code, action: "accept" }, 409);
     await request(
       "/api/candidate",

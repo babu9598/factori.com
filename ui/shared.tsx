@@ -93,7 +93,18 @@ export function Grid({
                     <td>
                       <div className="buttons">
                         {r.actions.map((a, k) => (
-                          <button key={k} onClick={() => a.run()}>
+                          <button
+                            key={k}
+                            className={
+                              a.label === "Assigned" ? "assigned" : undefined
+                            }
+                            title={
+                              a.label === "Assigned"
+                                ? "Change reporting manager"
+                                : undefined
+                            }
+                            onClick={() => a.run()}
+                          >
                             {a.label}
                           </button>
                         ))}

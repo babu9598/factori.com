@@ -7,7 +7,7 @@ const criteria = [
   "React, Node.js, SQL, Git",
   "Recruitment, Excel, Payroll, Onboarding",
 ];
-export default function Apply({code}:{code:string}) {
+export default function Apply({ code }: { code: string }) {
   const s = useWorkspace();
   const [role, choose] = useState(jobs[0]);
   const [p, setRecord] = useState<Row | null>(null);
@@ -32,10 +32,27 @@ export default function Apply({code}:{code:string}) {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
     s.run(async () => {
+      const file = data.get("resume");
+      if (
+        !(file instanceof File) ||
+        !file.size ||
+        !/\.(pdf|docx)$/i.test(file.name)
+      )
+        throw Error("Choose a PDF or DOCX file.");
+      if (file.size > 5 * 1024 * 1024)
+        throw Error("Maximum résumé size is 5 MB.");
+      const encoded = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () =>
+          reject(Error("Unable to read the selected file."));
+        reader.onload = () => resolve(String(reader.result).split(",")[1]);
+        reader.readAsDataURL(file);
+      });
       const result = await s.api("candidate", {
         action: "apply",
         name: data.get("name"),
-        cv: data.get("cv"),
+        filename: file.name,
+        file: encoded,
         role,
         sample: data.has("sample"),
       });
@@ -87,8 +104,12 @@ export default function Apply({code}:{code:string}) {
                 <input name="name" maxLength={60} minLength={2} required />
               </label>
               <label>
-                Sample résumé text
-                <textarea rows={5} name="cv" maxLength={2500} required />
+                Upload résumé
+                <input type="file" name="resume" accept=".pdf,.docx" required />
+                <small>
+                  Fictional résumé only · PDF or DOCX · up to 5 MB. Use
+                  selectable text. HR can view and download your file.
+                </small>
               </label>
               <label className="check">
                 <input type="checkbox" name="sample" required />I am using
@@ -96,7 +117,7 @@ export default function Apply({code}:{code:string}) {
               </label>
               <button disabled={s.busy()} className="primary">
                 {" "}
-                Submit application{" "}
+                {s.busy() ? "Reading résumé…" : "Submit application"}
               </button>
             </form>
           </>

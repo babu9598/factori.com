@@ -59,14 +59,20 @@ class Dashboard {
   money = money;
   dateLabel = dateLabel;
   today = today;
+  managerAction(p: Row) {
+    const label = leadName(this.s, p);
+    return action(
+      ["HR Admin", "Reassignment needed"].includes(label)
+        ? "Assign manager"
+        : "Assigned",
+      () => assignManager(this.s, p),
+    );
+  }
   get reporting() {
     return this.s.staff
       .filter((p) => !p.exit?.closed && (!p.exit || p.exit.last >= today()))
       .map((p) =>
-        row(
-          [p.name, p.id, p.team, leadName(this.s, p)],
-          action("Assign manager", () => assignManager(this.s, p)),
-        ),
+        row([p.name, p.id, p.team, leadName(this.s, p)], this.managerAction(p)),
       );
   }
   get proofs() {
@@ -228,6 +234,33 @@ class Dashboard {
       ].join("\n"),
     );
   }
+  viewResume(p: Row) {
+    this.s.run(async () => {
+      const { text } = await this.s.api("resume/" + p.i + "/view");
+      const { score, format, matched } = p.resume;
+      const missing = skills[p.role].filter((x) => !matched.includes(x));
+      this.s.ask(
+        p.name + " · " + format.toUpperCase(),
+        [],
+        "",
+        undefined,
+        [
+          p.role + " · " + score + "% keyword match",
+          "Matched · " + (matched.join(", ") || "None"),
+          "Missing · " + (missing.join(", ") || "None"),
+          "Extracted résumé text",
+          text,
+        ].join("\n\n"),
+        { extra: action("Download résumé", () => this.downloadResume(p)) },
+      );
+    });
+  }
+  downloadResume(p: Row) {
+    const a = document.createElement("a");
+    a.href = "/api/resume/" + p.i + "/download";
+    a.download = "resume." + p.resume.format;
+    a.click();
+  }
   get hiring() {
     return this.candidates
       .filter((p) => this.stage() < 0 || p.stage === this.stage())
@@ -251,6 +284,12 @@ class Dashboard {
               skills[p.role].length,
             p.date?.replace("T", " ") || "—",
           ],
+          ...(p.resume
+            ? [
+                action("View résumé", () => this.viewResume(p)),
+                action("Download résumé", () => this.downloadResume(p)),
+              ]
+            : []),
           ...(p.closed
             ? []
             : p.stage === 4
@@ -308,6 +347,7 @@ class Dashboard {
       );
   }
   match(p: Row) {
+    if (p.resume) return p.resume.matched as string[];
     return skills[p.role].filter((x) =>
       p.cv.toLowerCase().includes(x.toLowerCase()),
     );
@@ -394,7 +434,11 @@ class Dashboard {
         () => next(),
         p.role +
           " · Keyword check only\n\n" +
-          p.cv +
+          (p.resume
+            ? "Automatic screening · " +
+              p.resume.score +
+              "% match. Review the full résumé before continuing."
+            : p.cv) +
           "\n\n" +
           skills[p.role]
             .map(
@@ -512,7 +556,7 @@ class Dashboard {
           p.account,
         ],
         action("Checklist", () => this.checklist(p)),
-        action("Assign manager", () => assignManager(this.s, p)),
+        this.managerAction(p),
         action("Documents", () => this.s.go(10)),
       ),
     );
@@ -534,7 +578,7 @@ class Dashboard {
         "KYC and induction are completed through the employee portal. Manager feedback closes day 30.",
       ].join("\n\n"),
       p.account === "Activated"
-        ? { extra: action("Assign manager", () => assignManager(this.s, p)) }
+        ? { extra: this.managerAction(p) }
         : {
             extra: action("Create activation link", () =>
               this.invite(p, "employee"),

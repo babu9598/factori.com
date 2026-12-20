@@ -338,7 +338,7 @@ export function Shell({ children }: { children: ReactNode }) {
               );
             })}
           </nav>
-          <footer>{s.role.toUpperCase()} · Demo v3.0.0</footer>
+          <footer>{s.role.toUpperCase()} · Demo v3.1.0</footer>
         </aside>
         <div
           className="shade"

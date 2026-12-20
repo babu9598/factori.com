@@ -1,4 +1,4 @@
-# factori.com • People Operations v3.0.0
+# factori.com • People Operations v3.1.0
 
 ## React and Vite
 
@@ -18,13 +18,19 @@ Run `npm test` for the TypeScript check, Vite production build, API and access t
 
 ### React rehearsal
 
-1. In a private window, use Apply for a role at /apply. Submit invented résumé text and save the private status URL. It expires in 30 days. Never use personal records.
+1. In a private window, use Apply for a role at /apply. Upload a fictional PDF or DOCX résumé (up to 5 MB) and save the private status URL. It expires in 30 days. Never use personal records.
 2. As HR, refresh Hiring, find the candidate, review the keyword matches and schedule a 30-minute interview in IST. On the candidate page, refresh status, confirm the slot and download the calendar file. Rescheduling requires another confirmation.
 3. Refresh Hiring, evaluate, generate and release the offer. Accept on the applicant page. Refresh Hiring, open Offer and start onboarding. HR can now create a one-time activation link, assign a manager and review documents. Use separate browser profiles for different accounts.
 4. Activate the employee account. Review the offer, appointment and NDA under Profile & letters. In Onboarding & KYC, download and submit both generated samples and acknowledge induction. In HR → Onboarding, verify each sample or return it with a reason. In Learning complete the lesson and assessment. Day 30 remains pending until the assigned manager submits feedback in Probation. Day 60 and 90 feedback appears in HR → Performance too.
 5. In Time & leave import fictional clock data with header `employeeId,date,in,out` and values like `FC1014,2026-12-01,09:00,17:00` for an unrecorded day in the selected month. Check exceptions before exporting the monthly payroll estimate.
 
 This is a rehearsal. Keyword matches support human review. Calendar downloads, in-app reminders and CSV imports do not connect to external calendars, messaging services or biometric devices. The KYC queue accepts generated text samples only. No real identity check or signature is performed.
+
+### Résumé handling
+
+Uploads are parsed in a separate process. Use an unlocked PDF with selectable text or a standard DOCX. The server computes the percentage of role keywords matched and flags duplicate submissions by name, role and file digest. HR confirms the next step. In Hiring, use View résumé for the extracted text and matched or missing keywords. Download résumé returns an attachment with the original bytes.
+
+The hosted demo uses the demo_resumes collection in the existing database. The local rehearsal uses memory. Only HR can access the files. The 30-day status link expiry does not erase files. A workspace reset removes linked uploads along with the other demo records. Use fictional files only. Production use requires malware scanning and a retention policy.
 
 ### Hosted workflows
 

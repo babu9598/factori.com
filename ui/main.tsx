@@ -82,7 +82,7 @@ function Login({ hash }: { hash: string }) {
           Apply for a role →
         </a>
       )}
-      <small>Independent interview demo · Fictional data only · v3.0.0</small>
+      <small>Independent interview demo · Fictional data only · v3.1.0</small>
     </div>
   );
 }

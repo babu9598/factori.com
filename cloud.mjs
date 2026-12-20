@@ -1,3 +1,4 @@
+import { parseResume, memoryFiles } from "./resumes.mjs";
 import { createServer } from "node:http";
 import { readFileSync, readdirSync } from "node:fs";
 import { pathToFileURL } from "node:url";
@@ -24,7 +25,13 @@ const assets = new Map(
     .map((f) => ["/assets/" + f, read("dist/assets/" + f)]),
 );
 const roles = ["ceo", "hr", "manager", "employee"];
-export function createApp(collection, accounts, domain, local = false) {
+export function createApp(
+  collection,
+  accounts,
+  domain,
+  local = false,
+  files = memoryFiles(),
+) {
   must(roles.every((r) => /^[a-f0-9]{64}:[a-f0-9]{64}$/.test(accounts[r])));
   const sessions = new Map(),
     attempts = new Map(),
@@ -92,7 +99,7 @@ export function createApp(collection, accounts, domain, local = false) {
       u = null;
     }
     try {
-      if (url === "/healthz") return send(200, { up: true, version: "3.0.0" });
+      if (url === "/healthz") return send(200, { up: true, version: "3.1.0" });
       const path = url.split("?")[0];
       if (method === "GET" && path === "/apply") return html(shell);
       if (method === "GET" && assets.has(path)) {
@@ -119,7 +126,12 @@ export function createApp(collection, accounts, domain, local = false) {
         for await (let c of req) {
           raw += c;
           must(
-            raw.length <= (url === "/api/workspace" ? 2000000 : 4096),
+            raw.length <=
+              (url === "/api/workspace"
+                ? 2000000
+                : url === "/api/candidate"
+                  ? 7000000
+                  : 4096),
             "Too large",
             413,
           );
@@ -165,18 +177,17 @@ export function createApp(collection, accounts, domain, local = false) {
               Object.hasOwn(jobs, v.role) &&
               typeof v.name === "string" &&
               /^[\p{L} .'-]{2,60}$/u.test(v.name.trim()) &&
-              typeof v.cv === "string" &&
-              v.cv.trim() &&
-              v.cv.length <= 2500 &&
               v.sample === true,
             "Use a fictional name, role and sample résumé",
             400,
           );
+          const { text, meta } = await parseResume(v, d.people, jobs[v.role]);
           const code = token(),
             p = {
               name: v.name.trim(),
               role: v.role,
-              cv: v.cv.trim(),
+              cv: text.slice(0, 1000),
+              resume: meta,
               stage: 0,
               done: [],
               application: digest(code),
@@ -190,7 +201,13 @@ export function createApp(collection, accounts, domain, local = false) {
             msg: d.log[0],
             auto: 1,
           });
-          await write(row);
+          await files.insertOne({ _id: p.application, original: v.file, text });
+          try {
+            await write(row);
+          } catch (error) {
+            await files.deleteOne({ _id: p.application });
+            throw error;
+          }
           return send(200, { code });
         }
         must(typeof v.code === "string" && /^[a-f0-9]{64}$/.test(v.code));
@@ -335,6 +352,27 @@ export function createApp(collection, accounts, domain, local = false) {
       if (method === "GET" && url === "/api/session")
         return send(200, { signedIn: !!u });
       must(u, "Please sign in", 401);
+      if (method === "GET" && path.startsWith("/api/resume/")) {
+        must(u.role === "hr");
+        const match = path.match(/^\/api\/resume\/(\d+)\/(view|download)$/);
+        must(match, "Invalid file request", 400);
+        const person = (await readRow()).data.people[Number(match[1])];
+        must(person?.resume && person.application, "Résumé not found", 404);
+        const file = await files.findOne({ _id: person.application });
+        must(file, "Résumé not found", 404);
+        res.setHeader("Cache-Control", "private, no-store");
+        if (match[2] === "view") return send(200, { text: file.text });
+        const ext = person.resume.format === "pdf" ? "pdf" : "docx";
+        res.writeHead(200, {
+          "Content-Type":
+            ext === "pdf"
+              ? "application/pdf"
+              : "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+          "Content-Disposition":
+            'attachment; filename="resume-' + match[1] + "." + ext + '"',
+        });
+        return res.end(Buffer.from(file.original, "base64"));
+      }
       if (url === "/api/workspace") must(u.role === "hr");
       if (u.role === "hr" && url === "/api/me")
         return send(200, { role: "hr" });
@@ -371,9 +409,13 @@ export function createApp(collection, accounts, domain, local = false) {
       if (url === "/api/workspace" && method === "PUT") {
         must(v.revision === row.revision, "Refresh HR workspace", 409);
         if (v.reset === true) {
+          const ids = row.data.people
+            .filter((p) => p.resume)
+            .map((p) => p.application);
           row.data = fresh();
           row.users = {};
           await write(row);
+          if (ids.length) await files.deleteMany({ _id: { $in: ids } });
           return send(200, { revision: row.revision });
         }
         const d = v.data;
@@ -393,8 +435,16 @@ export function createApp(collection, accounts, domain, local = false) {
           )
             delete row.users[k];
         }
+        must(
+          d.people.length >= row.data.people.length,
+          "Existing records must be retained",
+          400,
+        );
         d.people.forEach((p, i) => {
           const old = row.data.people[i];
+          if (old?.resume) p.resume = old.resume;
+          else delete p.resume;
+          if (!old?.application) delete p.application;
           if (old?.application) {
             must(
               p.stage === old.stage || p.stage === old.stage + 1,
@@ -610,6 +660,8 @@ if (
     client.db("factori_hrms").collection("workspaces"),
     JSON.parse(ROLE_HASHES),
     RENDER_EXTERNAL_HOSTNAME,
+    false,
+    client.db("factori_hrms").collection("demo_resumes"),
   );
   server.listen(Number(PORT || 10000), "0.0.0.0", () =>
     console.log("HR demo listening"),
